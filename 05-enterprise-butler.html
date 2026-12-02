@@ -1,0 +1,933 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>云栖度假 · 企业需求跟进台 B1（企业与管家端）</title>
+<style>
+  :root{
+    --bg:#F3F5F7; --card:#FFFFFF; --card2:#F8FAFC;
+    --tx:#1A2138; --tx2:#5B6477; --tx3:#9BA3B5;
+    --line:#E5E9EF; --line2:#EEF1F6;
+    --pri:#2B5FE0; --pri-d:#1D4DB8; --pri-l:#EAF0FE;
+    --ok:#16A34A; --ok-l:#E7F6EC;
+    --warn:#D97706; --warn-l:#FDF3E3;
+    --err:#DC2626; --err-l:#FDECEC;
+    --gold:#C9952B; --gold-l:#FAF3E0;
+    --side:#141B2E; --side2:#1D2742; --side-tx:#C6CEDF; --side-dim:#7E8AA5;
+    --sh:0 1px 3px rgba(26,33,56,.06),0 1px 2px rgba(26,33,56,.04);
+    --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",sans-serif;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0E1220; --card:#171D31; --card2:#1C2440;
+      --tx:#E8ECF5; --tx2:#A6B0C6; --tx3:#6E7A94;
+      --line:#2A3350; --line2:#232B47;
+      --pri:#6E97F5; --pri-d:#8FB0F8; --pri-l:#1E2C52;
+      --ok:#4ADE80; --ok-l:#14301F;
+      --warn:#F5B04C; --warn-l:#3A2A10;
+      --err:#F87171; --err-l:#3A1717;
+      --gold:#E3B95A; --gold-l:#33290F;
+      --sh:0 1px 3px rgba(0,0,0,.35);
+    }
+  }
+  html,body{margin:0;padding:0;}
+  [hidden]{display:none !important;}
+  body{font-family:var(--sans);background:var(--bg);color:var(--tx);font-size:14px;line-height:1.55;-webkit-font-smoothing:antialiased;}
+  h1,h2,h3,h4,p{margin:0;}
+  button{font-family:inherit;cursor:pointer;min-height:36px;}
+  input,select,textarea{font-family:inherit;font-size:14px;color:var(--tx);}
+  a{color:var(--pri);text-decoration:none;}
+  .ic{width:18px;height:18px;flex:none;display:inline-block;vertical-align:-3px;}
+  .ic svg{width:100%;height:100%;display:block;}
+
+  /* ===== shell ===== */
+  .shell{display:flex;min-height:100vh;}
+  .side{width:232px;flex:none;background:var(--side);color:var(--side-tx);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;}
+  .brand{padding:18px 18px 14px;display:flex;gap:10px;align-items:center;border-bottom:1px solid rgba(255,255,255,.07);}
+  .brand-mark{width:36px;height:36px;border-radius:9px;background:var(--pri);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px;flex:none;}
+  .brand b{color:#fff;font-size:15px;display:block;line-height:1.25;}
+  .brand span{font-size:10px;letter-spacing:.14em;color:var(--side-dim);}
+  .side nav{padding:12px 10px;flex:1;overflow-y:auto;}
+  .nav-g{font-size:11px;color:var(--side-dim);letter-spacing:.08em;padding:12px 10px 6px;}
+  .nav-i{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;color:var(--side-tx);font-size:13.5px;width:100%;background:none;border:0;text-align:left;min-height:38px;}
+  .nav-i:hover{background:var(--side2);}
+  .nav-i.on{background:var(--pri);color:#fff;}
+  .nav-i .bdg{margin-left:auto;background:var(--err);color:#fff;font-size:11px;border-radius:99px;padding:0 7px;line-height:18px;}
+  .nav-i .tag{margin-left:auto;font-size:10.5px;color:var(--side-dim);border:1px solid rgba(255,255,255,.18);border-radius:99px;padding:0 6px;line-height:17px;}
+  .nav-i.on .tag{color:#DCE7FF;border-color:rgba(255,255,255,.4);}
+  .side-user{padding:14px 16px;border-top:1px solid rgba(255,255,255,.07);display:flex;gap:10px;align-items:center;}
+  .avatar{width:34px;height:34px;border-radius:50%;background:var(--gold);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none;font-size:14px;}
+  .side-user b{color:#fff;font-size:13px;display:block;}
+  .side-user span{font-size:11.5px;color:var(--side-dim);}
+  .main{flex:1;min-width:0;display:flex;flex-direction:column;}
+  .topbar{height:62px;background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 22px;position:sticky;top:0;z-index:30;}
+  .crumb{font-size:13px;color:var(--tx2);white-space:nowrap;}
+  .crumb b{color:var(--tx);font-size:14px;}
+  .top-search{flex:1;max-width:420px;margin-left:8px;}
+  .top-search input{width:100%;height:38px;border:1px solid var(--line);border-radius:8px;background:var(--card2);padding:0 12px;box-sizing:border-box;}
+  .top-right{margin-left:auto;display:flex;align-items:center;gap:10px;}
+  .sla-pill{display:flex;align-items:center;gap:6px;background:var(--err-l);color:var(--err);border-radius:99px;padding:5px 12px;font-size:12.5px;font-weight:600;white-space:nowrap;}
+  .icon-btn{width:38px;height:38px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--tx2);display:flex;align-items:center;justify-content:center;padding:0;}
+  .wrap{padding:20px 22px 40px;max-width:1560px;width:100%;margin:0 auto;box-sizing:border-box;}
+
+  /* ===== notices / headings ===== */
+  .notice{display:flex;gap:10px;background:var(--gold-l);border:1px solid var(--gold);border-radius:10px;padding:11px 14px;font-size:13px;margin-bottom:16px;color:var(--tx);}
+  .notice .ic{color:var(--gold);margin-top:1px;}
+  .page-h{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-bottom:14px;}
+  .page-h h1{font-size:22px;font-weight:700;letter-spacing:.01em;}
+  .page-h .sub{color:var(--tx2);font-size:13px;margin-top:3px;max-width:760px;}
+  .page-h .ops{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;}
+  .btn{display:inline-flex;align-items:center;gap:7px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--tx);padding:0 14px;font-size:13.5px;font-weight:600;min-height:38px;}
+  .btn:hover{border-color:var(--pri);color:var(--pri);}
+  .btn.pri{background:var(--pri);border-color:var(--pri);color:#fff;}
+  .btn.pri:hover{background:var(--pri-d);color:#fff;}
+  .btn.gold{background:var(--gold);border-color:var(--gold);color:#fff;}
+  .btn:disabled{opacity:.45;cursor:not-allowed;}
+  .btn.sm{min-height:32px;padding:0 10px;font-size:12.5px;}
+  .chain{display:flex;flex-wrap:wrap;gap:0;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:16px;box-shadow:var(--sh);}
+  .chain .stp{font-size:12.5px;color:var(--tx2);display:flex;align-items:center;gap:6px;padding:3px 2px;}
+  .chain .stp b{color:var(--tx);}
+  .chain .stp.done{color:var(--ok);}
+  .chain .stp.done b{color:var(--ok);}
+  .chain .stp.now{color:var(--pri);font-weight:700;}
+  .chain .arr{color:var(--tx3);margin:0 5px;font-size:12px;}
+
+  /* ===== KPI ===== */
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px;}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;box-shadow:var(--sh);}
+  .kpi .k-l{font-size:12.5px;color:var(--tx2);display:flex;gap:6px;align-items:center;}
+  .kpi .k-v{font-size:24px;font-weight:700;margin-top:4px;}
+  .kpi .k-v small{font-size:13px;font-weight:600;}
+  .kpi .k-d{font-size:12px;color:var(--tx2);margin-top:2px;}
+  .up{color:var(--ok);font-weight:600;}
+  .down{color:var(--err);font-weight:600;}
+
+  /* ===== queue ===== */
+  .queue{background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:var(--sh);margin-bottom:16px;overflow:hidden;}
+  .queue-h{padding:12px 16px;border-bottom:1px solid var(--line2);display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .queue-h h2{font-size:15px;}
+  .queue-h .hint{font-size:12px;color:var(--tx3);}
+  .q-row{display:flex;gap:12px;align-items:center;padding:11px 16px;border-bottom:1px solid var(--line2);flex-wrap:wrap;}
+  .q-row:last-child{border-bottom:0;}
+  .q-row:hover{background:var(--card2);}
+  .q-flag{font-size:11.5px;font-weight:700;border-radius:6px;padding:2px 8px;white-space:nowrap;}
+  .q-flag.over{background:var(--err-l);color:var(--err);}
+  .q-flag.today{background:var(--pri-l);color:var(--pri);}
+  .q-flag.week{background:var(--warn-l);color:var(--warn);}
+  .q-main{flex:1;min-width:220px;}
+  .q-main b{font-size:13.5px;}
+  .q-main span{display:block;font-size:12px;color:var(--tx2);}
+  .q-next{font-size:12.5px;color:var(--tx);background:var(--card2);border:1px solid var(--line2);border-radius:8px;padding:6px 10px;}
+  .q-next b{color:var(--pri);}
+
+  /* ===== panels grid ===== */
+  .grid3{display:grid;grid-template-columns:300px minmax(0,1fr) 380px;gap:14px;align-items:start;}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:var(--sh);overflow:hidden;}
+  .panel-h{padding:12px 15px;border-bottom:1px solid var(--line2);display:flex;align-items:center;gap:8px;}
+  .panel-h h2,.panel-h h3{font-size:14.5px;font-weight:700;display:flex;gap:7px;align-items:center;}
+  .panel-h .small{font-size:11.5px;color:var(--tx3);font-weight:400;}
+  .panel-h .act-link{margin-left:auto;font-size:12.5px;color:var(--pri);background:none;border:0;padding:4px 2px;min-height:32px;font-weight:600;}
+  .panel-b{padding:14px 15px;}
+  .filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;}
+  .chip{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:0 11px;font-size:12.5px;min-height:30px;color:var(--tx2);}
+  .chip.on{background:var(--pri);border-color:var(--pri);color:#fff;font-weight:600;}
+  .dem{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px;cursor:pointer;background:var(--card);width:100%;text-align:left;display:block;}
+  .dem:hover{border-color:var(--pri);}
+  .dem.on{border-color:var(--pri);box-shadow:0 0 0 1px var(--pri);}
+  .dem-top{display:flex;gap:10px;align-items:center;}
+  .dem-av{width:36px;height:36px;border-radius:9px;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none;}
+  .dem-n{font-weight:700;font-size:14px;}
+  .dem-c{font-size:12px;color:var(--tx2);}
+  .dem-meta{display:flex;flex-wrap:wrap;gap:5px 12px;font-size:12px;color:var(--tx2);margin-top:9px;}
+  .dem-foot{display:flex;align-items:center;gap:8px;margin-top:9px;}
+  .st{font-size:11.5px;font-weight:700;border-radius:6px;padding:2px 8px;white-space:nowrap;}
+  .st.wait{background:var(--warn-l);color:var(--warn);}
+  .st.done{background:var(--ok-l);color:var(--ok);}
+  .st.demo{background:var(--gold-l);color:var(--gold);}
+  .st.new{background:var(--err-l);color:var(--err);}
+  .st.info{background:var(--pri-l);color:var(--pri);}
+  .dem-amt{margin-left:auto;font-weight:700;font-size:14px;}
+  .over-txt{color:var(--err);font-weight:700;}
+
+  .rows{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;}
+  .row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dashed var(--line2);font-size:13px;}
+  .row .rl{color:var(--tx2);flex:none;}
+  .row .rv{font-weight:600;text-align:right;}
+  .tag{display:inline-block;background:var(--pri-l);color:var(--pri);border-radius:6px;padding:0 7px;font-size:11.5px;font-weight:600;margin-right:4px;line-height:20px;}
+  .sec-t{font-size:13.5px;font-weight:700;margin:18px 0 10px;display:flex;align-items:center;gap:7px;}
+  .sec-t .ic{color:var(--pri);}
+  .tl{position:relative;padding-left:20px;}
+  .tl::before{content:"";position:absolute;left:5px;top:6px;bottom:6px;width:2px;background:var(--line);}
+  .tl-i{position:relative;padding:0 0 14px;}
+  .tl-i::before{content:"";position:absolute;left:-19px;top:5px;width:8px;height:8px;border-radius:50%;background:var(--ok);border:2px solid var(--card);}
+  .tl-i.now::before{background:var(--pri);}
+  .tl-i.block::before{background:var(--gold);}
+  .tl-i.over::before{background:var(--err);}
+  .tl-t{font-weight:700;font-size:13.5px;display:flex;gap:8px;flex-wrap:wrap;align-items:baseline;}
+  .tl-t time{font-size:11.5px;color:var(--tx3);font-weight:400;}
+  .tl-t time.over{color:var(--err);font-weight:700;}
+  .tl-d{font-size:12.5px;color:var(--tx2);margin-top:1px;}
+  .lk{display:flex;gap:11px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:11px 12px;margin-bottom:9px;background:var(--card);width:100%;text-align:left;}
+  .lk:hover{border-color:var(--pri);}
+  .lk-ic{width:34px;height:34px;border-radius:8px;background:var(--pri-l);color:var(--pri);display:flex;align-items:center;justify-content:center;flex:none;}
+  .lk-n{font-weight:700;font-size:13px;}
+  .lk-d{font-size:12px;color:var(--tx2);}
+  .lk .chev{margin-left:auto;color:var(--tx3);}
+
+  /* plan */
+  .plan{border:1px solid var(--line);border-radius:10px;overflow:hidden;}
+  .plan-h{background:var(--side);color:#fff;padding:14px 15px;}
+  .plan-tag{font-size:10.5px;letter-spacing:.14em;color:#9DB8F5;font-weight:700;}
+  .plan-n{font-size:17px;font-weight:700;margin-top:3px;}
+  .plan-m{font-size:12.5px;color:#C6CEDF;margin-top:2px;}
+  .plan-b{padding:12px 15px;}
+  .bline{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:5px 0;color:var(--tx2);}
+  .bline b{color:var(--tx);white-space:nowrap;}
+  .bline.err span,.bline.err b{color:var(--err);}
+  .bline.save span,.bline.save b{color:var(--ok);}
+  .bline.tot{border-top:1px solid var(--line);margin-top:5px;padding-top:9px;font-weight:700;color:var(--tx);}
+  .bline.tot b{font-size:16px;color:var(--pri);}
+  .bline input{width:86px;height:30px;border:1px solid var(--pri);border-radius:6px;text-align:right;padding:0 7px;box-sizing:border-box;}
+  .plan-f{display:flex;gap:8px;background:var(--ok-l);color:var(--tx);font-size:12.5px;padding:10px 15px;border-top:1px solid var(--line2);}
+  .plan-f .ic{color:var(--ok);margin-top:1px;}
+  .plan-it{padding:4px 15px 12px;}
+  .plan-it h4{font-size:12.5px;color:var(--tx2);margin:8px 0 4px;}
+  .plan-it p{font-size:12.5px;color:var(--tx2);padding:2.5px 0;border-bottom:1px dashed var(--line2);}
+  .plan-it p b{color:var(--tx);}
+  .acts{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px;}
+  .act{display:flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line);border-radius:9px;background:var(--card);font-weight:700;font-size:13.5px;min-height:44px;padding:0 8px;}
+  .act:hover{border-color:var(--pri);color:var(--pri);}
+  .act.pri{background:var(--pri);border-color:var(--pri);color:#fff;}
+  .act.pri:hover{background:var(--pri-d);}
+  .act:disabled{opacity:.45;cursor:not-allowed;}
+  .foot-note{font-size:12px;color:var(--tx2);background:var(--card2);border-radius:8px;padding:10px 12px;margin-top:12px;}
+  .foot-note b{color:var(--tx);}
+
+  /* lower sections */
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px;align-items:start;}
+  .steps{display:flex;align-items:flex-start;margin:6px 0 4px;}
+  .step{flex:1;text-align:center;position:relative;padding:0 4px;}
+  .step::before{content:"";position:absolute;top:13px;left:-50%;width:100%;height:2px;background:var(--line);}
+  .step:first-child::before{display:none;}
+  .step.done::before{background:var(--ok);}
+  .step .dot{width:26px;height:26px;border-radius:50%;background:var(--card);border:2px solid var(--line);color:var(--tx3);display:flex;align-items:center;justify-content:center;margin:0 auto;font-size:12px;font-weight:700;position:relative;z-index:1;}
+  .step.done .dot{background:var(--ok);border-color:var(--ok);color:#fff;}
+  .step.now .dot{border-color:var(--pri);color:var(--pri);box-shadow:0 0 0 4px var(--pri-l);}
+  .step.block .dot{border-color:var(--gold);color:var(--gold);}
+  .step .sl{font-size:12px;font-weight:700;margin-top:6px;}
+  .step .sd{font-size:11.5px;color:var(--tx2);}
+  .kv{display:flex;justify-content:space-between;gap:12px;font-size:13px;padding:6px 0;border-bottom:1px dashed var(--line2);}
+  .kv span{color:var(--tx2);} .kv b{text-align:right;}
+  .gate{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px dashed var(--line2);font-size:13px;}
+  .gate:last-child{border-bottom:0;}
+  .gate .g-ic{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;font-size:12px;font-weight:700;margin-top:1px;}
+  .gate .g-ic.wait{background:var(--warn-l);color:var(--warn);}
+  .gate b{display:block;}
+  .gate span{color:var(--tx2);font-size:12.5px;}
+  .code-chip{display:inline-block;font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--gold-l);color:var(--gold);border:1px dashed var(--gold);border-radius:7px;padding:3px 9px;font-size:12.5px;margin:0 6px 6px 0;}
+  table{border-collapse:collapse;width:100%;font-size:13px;}
+  th{ text-align:left;color:var(--tx2);font-weight:600;font-size:12px;padding:8px 8px;border-bottom:1px solid var(--line);white-space:nowrap;}
+  td{padding:9px 8px;border-bottom:1px solid var(--line2);vertical-align:top;}
+  .tbl-wrap{overflow-x:auto;}
+  .check-item{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px dashed var(--line2);}
+  .check-item:last-child{border-bottom:0;}
+  .check-btn{width:26px;height:26px;min-height:26px;border-radius:7px;border:2px solid var(--line);background:var(--card);color:#fff;display:flex;align-items:center;justify-content:center;flex:none;padding:0;margin-top:1px;}
+  .check-btn.done{background:var(--ok);border-color:var(--ok);}
+  .check-item b{font-size:13.5px;display:block;}
+  .check-item span{font-size:12.5px;color:var(--tx2);}
+  .script-card{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px;}
+  .script-card h4{font-size:13.5px;margin-bottom:4px;}
+  .script-card p{font-size:12.5px;color:var(--tx2);}
+  .script-card .btn{margin-top:8px;}
+  .ai-bar{height:8px;background:var(--line2);border-radius:99px;overflow:hidden;margin:10px 0 6px;}
+  .ai-bar i{display:block;height:100%;background:var(--pri);width:0%;transition:width .5s ease;}
+  .ai-steps{font-size:12.5px;color:var(--tx2);}
+  .ai-steps div{padding:3px 0;}
+  .ai-steps .on{color:var(--pri);font-weight:700;}
+  .ai-steps .ok{color:var(--ok);}
+
+  /* states */
+  .skl{border-radius:8px;background:var(--line2);min-height:16px;animation:pulse 1.2s ease-in-out infinite;}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+  .empty{ text-align:center;padding:30px 16px;color:var(--tx2);}
+  .empty .ic{width:34px;height:34px;color:var(--tx3);}
+  .empty h3{color:var(--tx);font-size:15px;margin:8px 0 4px;}
+  .err-box{background:var(--err-l);border:1px solid var(--err);border-radius:10px;padding:12px 14px;font-size:13px;display:flex;gap:10px;align-items:flex-start;}
+  .err-box .ic{color:var(--err);margin-top:1px;}
+
+  /* modal / toast */
+  .veil{position:fixed;inset:0;background:rgba(15,20,38,.52);display:none;align-items:center;justify-content:center;z-index:80;padding:16px;}
+  .veil.open{display:flex;}
+  .modal{background:var(--card);border-radius:14px;width:560px;max-width:100%;max-height:88vh;overflow-y:auto;box-shadow:0 18px 50px rgba(0,0,0,.3);}
+  .modal-h{padding:16px 20px 0;display:flex;align-items:flex-start;gap:10px;}
+  .modal-h h3{font-size:16.5px;flex:1;}
+  .modal-h .x{border:0;background:none;font-size:20px;color:var(--tx3);min-height:36px;width:36px;}
+  .modal-b{padding:12px 20px 4px;}
+  .modal-f{padding:14px 20px 18px;display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap;}
+  .impact{background:var(--warn-l);border-radius:9px;padding:10px 12px;font-size:12.5px;margin-top:12px;display:flex;gap:8px;}
+  .impact .ic{color:var(--warn);margin-top:1px;flex:none;}
+  .field{margin-bottom:12px;}
+  .field label{display:block;font-size:12.5px;font-weight:700;margin-bottom:5px;}
+  .field label i{color:var(--err);font-style:normal;}
+  .field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:9px 11px;box-sizing:border-box;background:var(--card);min-height:38px;}
+  .field textarea{min-height:74px;resize:vertical;}
+  .field .ferr{color:var(--err);font-size:12px;margin-top:4px;display:none;}
+  .field.invalid input,.field.invalid textarea{border-color:var(--err);}
+  .field.invalid .ferr{display:block;}
+  .seg{display:flex;gap:7px;flex-wrap:wrap;}
+  .seg button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:0 12px;font-size:13px;min-height:36px;}
+  .seg button.on{background:var(--pri);color:#fff;border-color:var(--pri);font-weight:700;}
+  .toast{position:fixed;top:74px;left:50%;transform:translate(-50%,-8px);background:var(--side);color:#fff;border-radius:10px;padding:11px 18px;font-size:13.5px;z-index:120;opacity:0;pointer-events:none;transition:.25s;max-width:92vw;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.3);}
+  .toast.show{opacity:1;transform:translate(-50%,0);}
+  .toast b{color:#8FB0F8;}
+  @media (prefers-reduced-motion: reduce){ .skl{animation:none} .ai-bar i{transition:none} .toast{transition:none} }
+
+  @media (max-width:1180px){ .grid3{grid-template-columns:280px minmax(0,1fr);} .grid3>.col3{grid-column:1/-1;} .kpis{grid-template-columns:repeat(2,1fr);} }
+  @media (max-width:860px){
+    .side{display:none;}
+    .wrap{padding:14px 12px 34px;}
+    .grid3,.grid2{grid-template-columns:1fr;}
+    .rows{grid-template-columns:1fr;}
+    .top-search{display:none;}
+    .steps{flex-wrap:wrap;gap:10px;} .step{flex:1 1 30%;} .step::before{display:none;}
+    .page-h .ops{margin-left:0;}
+    .tbl-wrap{overflow-x:visible;}
+    .tbl-wrap table{font-size:12px;}
+    .tbl-wrap th,.tbl-wrap td{white-space:normal;padding:7px 5px;word-break:break-word;}
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="side">
+    <div class="brand">
+      <div class="brand-mark">云</div>
+      <div><b>云栖度假</b><span>ENTERPRISE DESK</span></div>
+    </div>
+    <nav aria-label="企业与管家端导航">
+      <div class="nav-g">企业服务</div>
+      <button class="nav-i on" type="button"><span class="ic" data-ic="groups"></span>企业需求<span class="bdg" id="navBdg">3</span></button>
+      <button class="nav-i" type="button" data-goto="aiSec"><span class="ic" data-ic="spark"></span>AI 方案生成</button>
+      <button class="nav-i" type="button" data-goto="giftSec"><span class="ic" data-ic="gift"></span>礼品卡批次<span class="tag">PREP</span></button>
+      <div class="nav-g">管家工作台</div>
+      <button class="nav-i" type="button" data-goto="queueSec"><span class="ic" data-ic="dash"></span>工作台</button>
+      <button class="nav-i" type="button" data-goto="reviewSec"><span class="ic" data-ic="cal"></span>我的日程</button>
+      <button class="nav-i" type="button" data-goto="scriptSec"><span class="ic" data-ic="chat"></span>客户对话 · 话术</button>
+      <div class="nav-g">关联端（只读衔接）</div>
+      <button class="nav-i" type="button" data-goto="settleSec"><span class="ic" data-ic="bank"></span>对公转账<span class="tag">A9</span></button>
+      <button class="nav-i" type="button" id="navP11"><span class="ic" data-ic="phone"></span>企业专区<span class="tag">P11</span></button>
+    </nav>
+    <div class="side-user">
+      <div class="avatar">林</div>
+      <div><b>管家 · 小林</b><span>高级管家 · 企业组</span></div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="crumb">企业需求 <span aria-hidden="true">›</span> <b>需求跟进台 · B1</b></div>
+      <div class="top-search"><input id="topSearch" type="search" placeholder="搜索企业 / 需求编号 / 联系人" aria-label="搜索需求" /></div>
+      <div class="top-right">
+        <span class="sla-pill"><span class="ic" data-ic="clock"></span>SLA：1 条超 24h 未回电</span>
+        <button class="icon-btn" type="button" id="bellBtn" aria-label="通知"><span class="ic" data-ic="bell"></span></button>
+        <div class="avatar" aria-hidden="true">林</div>
+      </div>
+    </header>
+
+    <div class="wrap">
+      <div class="notice" role="note">
+        <span class="ic" data-ic="gavel"></span>
+        <div><b>决策 4 已定稿（路径 A）：企业礼品卡走单用途商业预付卡备案 + 资金存管，当前保持 PREP 态。</b>成立前提需法务书面定性（发卡主体与可兑付商家是否构成同一企业 / 所属集团 / 同一品牌特许经营体系）。四项闸门（法务定性 / 财务科目 / 备案回执 / 存管协议生效）齐备前：不收对公款、不生成可兑换的正式码、不发真实资金流水。<b>团建定制（非礼品卡）链路不受此限制。</b>开票区分：团建定制开专票；礼品卡采购只能开不征税普票、实际消费不再开票（A9 财务端已联动）。</div>
+      </div>
+
+      <div class="page-h">
+        <div>
+          <h1>企业需求跟进台</h1>
+          <p class="sub">跟进口径：需求提交后 2 小时内首次回电；方案发出后 24 小时内确认；对公到账当日激活订单。逾期项在队列与时间线中标红，下一步动作前置。</p>
+        </div>
+        <div class="ops">
+          <button class="btn" type="button" id="p11Btn"><span class="ic" data-ic="phone"></span>模拟 P11 企业提交需求</button>
+          <button class="btn" type="button" id="exportBtn"><span class="ic" data-ic="dl"></span>导出清单</button>
+          <button class="btn pri" type="button" id="topBatchBtn"><span class="ic" data-ic="batch"></span>批量下单</button>
+        </div>
+      </div>
+
+      <div class="chain" aria-label="企业链路">
+        <span class="stp done"><b>P11 企业专区提交需求</b></span><span class="arr">→</span>
+        <span class="stp now">B1 管家跟进</span><span class="arr">→</span>
+        <span class="stp">AI 企业方案生成</span><span class="arr">→</span>
+        <span class="stp">客户确认</span><span class="arr">→</span>
+        <span class="stp">专属链接</span><span class="arr">→</span>
+        <span class="stp">批量下单</span><span class="arr">→</span>
+        <span class="stp">A9 对公到账激活（只读进度）</span><span class="arr">→</span>
+        <span class="stp">开票送达</span><span class="arr">→</span>
+        <span class="stp">出行前复核 → 行后回访</span>
+      </div>
+
+      <!-- KPI -->
+      <section class="kpis" aria-label="概览指标">
+        <div class="kpi"><div class="k-l"><span class="ic" data-ic="assign"></span>待跟进需求</div><div class="k-v" id="kpiDemands">3 <small>条</small></div><div class="k-d"><span class="down">1 条超 24h 未回电</span> · 需优先处理</div></div>
+        <div class="kpi"><div class="k-l"><span class="ic" data-ic="doc"></span>本月方案已发</div><div class="k-v">18 <small>份</small></div><div class="k-d">转化率 <span class="up">61%</span></div></div>
+        <div class="kpi"><div class="k-l"><span class="ic" data-ic="pay"></span>本月企业成交额</div><div class="k-v">¥426<small>K</small></div><div class="k-d">环比 <span class="up">↑ +24%</span> · 净 GMV 口径见下方对账说明</div></div>
+        <div class="kpi"><div class="k-l"><span class="ic" data-ic="gift"></span>礼品卡采购意向</div><div class="k-v">¥200<small>K</small></div><div class="k-d">PREP 态 · 待备案回执 · 不可正式发放</div></div>
+      </section>
+
+      <!-- SLA queue -->
+      <section class="queue" id="queueSec" aria-label="待跟进队列">
+        <div class="queue-h"><h2>待跟进队列</h2><span class="hint">按逾期 → 今日 → 本周排序 · 每条前置下一步动作与 SLA 剩余时间</span><span style="margin-left:auto" class="hint" id="queueCount"></span></div>
+        <div id="queueList"></div>
+      </section>
+
+      <!-- skeleton -->
+      <div id="sklWrap" aria-hidden="true">
+        <div style="display:grid;grid-template-columns:300px 1fr 380px;gap:14px" class="skl-grid">
+          <div class="panel"><div class="panel-b"><div class="skl" style="height:74px;margin-bottom:10px"></div><div class="skl" style="height:74px;margin-bottom:10px"></div><div class="skl" style="height:74px"></div></div></div>
+          <div class="panel"><div class="panel-b"><div class="skl" style="width:55%;margin-bottom:12px"></div><div class="skl" style="margin-bottom:8px"></div><div class="skl" style="margin-bottom:8px"></div><div class="skl" style="width:70%"></div></div></div>
+          <div class="panel"><div class="panel-b"><div class="skl" style="height:120px;margin-bottom:10px"></div><div class="skl" style="width:60%"></div></div></div>
+        </div>
+        <p style="text-align:center;color:var(--tx3);font-size:12.5px;margin-top:10px">正在加载需求、时间线与方案数据…</p>
+      </div>
+
+      <!-- main 3-col -->
+      <div class="grid3" id="mainGrid" hidden>
+        <section class="panel" aria-label="需求列表">
+          <div class="panel-h"><h2><span class="ic" data-ic="groups"></span>需求列表</h2><span class="small">按提交时间</span></div>
+          <div class="panel-b">
+            <div class="filters" id="demFilters" role="group" aria-label="需求筛选">
+              <button class="chip on" type="button" data-f="all">全部</button>
+              <button class="chip" type="button" data-f="over">逾期</button>
+              <button class="chip" type="button" data-f="today">今日待办</button>
+              <button class="chip" type="button" data-f="gift">礼品卡</button>
+              <button class="chip" type="button" data-f="ordered">已下单</button>
+            </div>
+            <div id="demList"></div>
+            <div class="empty" id="demEmpty" hidden>
+              <span class="ic" data-ic="searchx"></span>
+              <h3>该筛选下暂无需求</h3>
+              <p>换一个筛选条件，或等待企业从 P11 企业专区提交新需求。</p>
+              <button class="btn sm" type="button" id="clearFilterBtn" style="margin-top:10px">查看全部需求</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" aria-label="需求详情">
+          <div class="panel-h"><h2><span class="ic" data-ic="assign"></span><span id="detailTitle">—</span></h2><button class="act-link" type="button" id="editDemBtn">编辑</button></div>
+          <div class="panel-b">
+            <div class="rows" id="detailRows"></div>
+            <h3 class="sec-t"><span class="ic" data-ic="timeline"></span>跟进时间线<button class="btn sm" type="button" id="addNoteBtn" style="margin-left:auto">＋ 记录跟进</button></h3>
+            <div class="tl" id="detailTl"></div>
+            <h3 class="sec-t"><span class="ic" data-ic="bank"></span>资金与发票关联（A9 只读衔接）</h3>
+            <div id="fundLinks"></div>
+          </div>
+        </section>
+
+        <div class="col3">
+          <section class="panel" aria-label="推荐方案与操作">
+            <div class="panel-h"><h3><span class="ic" data-ic="spark"></span>推荐方案</h3><span class="small">AI 生成 · 12 秒</span><button class="act-link" type="button" data-goto="aiSec">AI 生成台</button></div>
+            <div class="panel-b">
+              <div id="planBox"></div>
+              <div class="acts">
+                <button class="act" type="button" id="actCall"><span class="ic" data-ic="call"></span>回电客户</button>
+                <button class="act" type="button" id="actSend"><span class="ic" data-ic="send"></span>发送方案</button>
+                <button class="act" type="button" id="actLink"><span class="ic" data-ic="link"></span>专属链接</button>
+                <button class="act pri" type="button" id="actBatch"><span class="ic" data-ic="batch"></span>批量下单</button>
+              </div>
+              <div class="foot-note"><b>链路对账：</b>P11 企业专区提交需求 → B1 跟进 → AI 企业方案生成 → 专属链接批量下单 → A9 对公到账确认激活订单 → A9 开票送达 → A11 礼品卡批次（PREP 态 · 备案中）→ A13 退款冲减（如有）。<br /><b>口径基准：</b>成交 GMV 不回冲，退款单列「退款冲减」，环比与报表一律用净 GMV。</div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- AI + settlement -->
+      <div class="grid2">
+        <section class="panel" id="aiSec" aria-label="AI 企业方案生成">
+          <div class="panel-h"><h3><span class="ic" data-ic="spark"></span>AI 企业方案生成</h3><span class="small">企业端 AI · 商务结构化</span><span class="st demo" style="margin-left:auto">需人工确认</span></div>
+          <div class="panel-b">
+            <p style="font-size:13px;color:var(--tx2)" id="aiIntro">基于当前需求自动匹配套餐、编排行程、计算预算并给出优化建议。生成结果为<b style="color:var(--tx)">结构化商务方案初稿</b>，发送前必须由管家人工确认出行人名单、发票抬头与特殊需求。</p>
+            <div id="aiIdle">
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+                <button class="btn pri" type="button" id="aiGenBtn"><span class="ic" data-ic="spark"></span>重新生成方案（约 12 秒）</button>
+                <button class="btn" type="button" id="aiTplBtn"><span class="ic" data-ic="doc"></span>方案模板</button>
+              </div>
+              <div class="foot-note">模板库：团建包场三日 / 会议会奖两日 / 员工福利礼品卡（PREP）。选用模板只填充结构，价格与库存仍以实时组货为准。</div>
+            </div>
+            <div id="aiRunning" hidden>
+              <div class="ai-bar"><i id="aiBarFill"></i></div>
+              <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--tx2)"><span id="aiPct">0%</span><span>预计 12 秒 · 请勿关闭</span></div>
+              <div class="ai-steps" id="aiSteps" style="margin-top:8px">
+                <div data-s="0">匹配套餐与目的地资源…</div>
+                <div data-s="1">编排三日行程（会议 / 拓展 / 餐饮时序）…</div>
+                <div data-s="2">计算预算明细并与客户预算比对…</div>
+                <div data-s="3">生成超预算优化建议…</div>
+              </div>
+            </div>
+            <div id="aiDone" hidden>
+              <p style="font-size:13px" class="up" ><b>生成完成</b> · 已同步到右侧「推荐方案」，时间线已记录。</p>
+              <p style="font-size:12.5px;color:var(--tx2);margin-top:4px">下一步：管家复核红色超预算项 → 应用优化建议 → 编辑确认 → 发送方案给企业。</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" id="settleSec" aria-label="对公结算进度衔接">
+          <div class="panel-h"><h3><span class="ic" data-ic="bank"></span>对公结算进度</h3><span class="small">衔接 A9 财务端 · 本端只读</span><button class="act-link" type="button" id="syncBtn">刷新同步</button></div>
+          <div class="panel-b">
+            <div id="settleBody"></div>
+            <div class="err-box" id="settleErr" hidden>
+              <span class="ic" data-ic="warn"></span>
+              <div style="flex:1"><b>与 A9 同步失败</b>（演示错误态）<br /><span style="color:var(--tx2)">进度可能不是最新，确认到账与开票操作请以 A9 财务端为准。</span><br /><button class="btn sm" type="button" id="settleRetry" style="margin-top:8px">重试同步</button></div>
+            </div>
+            <div class="foot-note"><b>边界说明：</b>B1 只展示对公进度，不做凭证审核与确认到账——审核、双核对（凭证 + 银行流水）与开票均在 <b>A9 对公转账与发票管理</b> 完成，状态回写到本页。A9 当前待审共 4 笔（含小米科技 DD20261107002 · ¥5,000 · 中国银行）。</div>
+          </div>
+        </section>
+      </div>
+
+      <!-- gift card + review -->
+      <div class="grid2">
+        <section class="panel" id="giftSec" aria-label="礼品卡与企业福利发放进度">
+          <div class="panel-h"><h3><span class="ic" data-ic="gift"></span>礼品卡 / 企业福利发放进度</h3><span class="small">衔接 A11 · PREP 态</span><span class="st demo" style="margin-left:auto">不可正式发放</span></div>
+          <div class="panel-b">
+            <div class="kv"><span>关联需求</span><b>HW20261030 · 华为技术有限公司</b></div>
+            <div class="kv"><span>采购意向</span><b>500 人 · ¥200,000 · 全年分批兑换</b></div>
+            <div class="kv"><span>对公转账</span><b>DD20261105003 · ¥20,000 待审核（闸门未齐，暂不收款）</b></div>
+            <div class="kv"><span>批次状态</span><b>PREP · 未激活（待备案回执）</b></div>
+            <div style="margin-top:12px">
+              <b style="font-size:13px">演示兑换码（demo_ 前缀 · 无法进入支付链路）</b>
+              <div style="margin-top:8px" id="demoCodes"></div>
+              <p style="font-size:12px;color:var(--tx2)">明文仅生成后一次性展示，导出记 L3 日志。正式码须四项闸门齐备 + 财务与法务双签后在 A11 生成。</p>
+            </div>
+            <h4 style="font-size:13.5px;margin:14px 0 4px">LIVE 四项闸门（缺一不可）</h4>
+            <div id="gateList"></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+              <button class="btn" type="button" id="genDemoBtn"><span class="ic" data-ic="qr"></span>补生成 5 个 DEMO 码</button>
+              <button class="btn gold" type="button" id="liveBtn" disabled title="四项闸门未齐备，不可正式发放">正式发放（闸门未齐 · 已禁用）</button>
+            </div>
+            <p style="font-size:12px;color:var(--err);margin-top:8px;font-weight:600">闸门未齐备前明确不可正式发放：不收对公款、不生成可兑换正式码、不发真实资金流水。团建定制链路不受此限制。</p>
+            <h4 style="font-size:13.5px;margin:16px 0 6px">A11 采购批次台账（只读同步 · 3 批）</h4>
+            <div class="tbl-wrap"><table>
+              <thead><tr><th>批次</th><th>企业</th><th>金额 / 张数</th><th>已兑换</th><th>有效期</th><th>状态</th></tr></thead>
+              <tbody>
+                <tr><td>GC-2026-011</td><td>某某科技有限公司</td><td>¥500,000 / 100 张 · 单卡 ¥5,000</td><td>37 张 · 已用 ¥185,000</td><td>2027-11-01</td><td><span class="st demo">DEMO</span></td></tr>
+                <tr><td>GC-2026-009</td><td>云启咨询（上海）</td><td>¥200,000 / 40 张 · 单卡 ¥5,000</td><td>28 张 · 已用 ¥140,000</td><td>2027-06-30</td><td><span class="st demo">DEMO</span></td></tr>
+                <tr><td>GC-2026-004</td><td>远山制造集团</td><td>¥300,000 / 60 张 · 单卡 ¥5,000</td><td>60 张 · 已用 ¥288,000</td><td>2026-12-31</td><td><span class="st wait">临期 51 天</span></td></tr>
+              </tbody>
+            </table></div>
+            <p style="font-size:12px;color:var(--tx2);margin-top:8px">科目：采购款计入「合同负债 / 预收账款」，不确认收入、不进 GMV；员工兑换后按子券核销进度逐项结转。单卡限额：记名卡 ≤ ¥5,000（当前示例须记名实名）/ 不记名卡 ≤ ¥1,000。</p>
+          </div>
+        </section>
+
+        <div>
+          <section class="panel" id="reviewSec" aria-label="出行前复核与行后回访" style="margin-bottom:14px">
+            <div class="panel-h"><h3><span class="ic" data-ic="check"></span>出行前复核 · 行后回访</h3><span class="small" id="reviewFor">当前需求：携程旅行</span></div>
+            <div class="panel-b">
+              <h4 style="font-size:13px;color:var(--tx2);margin-bottom:2px">出行前管家复核（出行前 3 天完成）</h4>
+              <div id="preChecks"></div>
+              <h4 style="font-size:13px;color:var(--tx2);margin:14px 0 2px">行后闭环（出行结束后 48 小时内）</h4>
+              <div id="postChecks"></div>
+              <p style="font-size:12px;color:var(--tx2);margin-top:10px">每一项完成都会写入当前需求的跟进时间线，保证可追溯；回访与复购跟进完成后，本条需求在本端闭环。</p>
+            </div>
+          </section>
+
+          <section class="panel" id="scriptSec" aria-label="常用话术与方案模板">
+            <div class="panel-h"><h3><span class="ic" data-ic="chat"></span>常用话术 · 方案模板</h3><span class="small">轻量入口 · 完整 IM 在 C 端 P13，不在本端范围</span></div>
+            <div class="panel-b">
+              <div class="script-card"><h4>回电开场（新需求首电）</h4><p>您好，我是云栖度假企业管家小林，看到贵司在企业专区提交了团建需求。我先和您确认人数、日期和必须保留的环节，再为您出结构化方案，今天内发您确认。</p><button class="btn sm" type="button" data-script="call">填入跟进备注</button></div>
+              <div class="script-card"><h4>方案催确认（发出超 24h）</h4><p>方案已按预算优化到 ¥78,400，专属链接 7 天内有效。名单和发票抬头确认后即可批量下单，对公到账当日激活，不会提前占用名额。</p><button class="btn sm" type="button" data-script="confirm">填入跟进备注</button></div>
+              <div class="script-card"><h4>尾款与对公提醒</h4><p>当前已到账 ¥8,000（DD20261107001，流水已匹配），待补尾款 ¥70,400。财务在 A9 完成凭证与流水双核对后订单自动激活，专票将在服务完成后开具送达。</p><button class="btn sm" type="button" data-script="pay">填入跟进备注</button></div>
+              <div class="script-card"><h4>行后回访与复购</h4><p>这次出行整体还顺利吗？满意度与发票送达我一并跟进。若有年度框架或员工福利需求，我可以按这次的执行标准直接复用方案，省去重新比价。</p><button class="btn sm" type="button" data-script="revisit">填入跟进备注</button></div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button class="btn sm" type="button" data-tpl="团建包场三日模板">团建包场模板</button>
+                <button class="btn sm" type="button" data-tpl="会议会奖两日模板">会议会奖模板</button>
+                <button class="btn sm" type="button" data-tpl="员工福利礼品卡模板（PREP）">员工福利模板</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <p style="font-size:12px;color:var(--tx3);margin-top:18px">数据口径与原包对齐：B1 重建版示例（携程旅行 CT20261107 / 字节跳动 BD20261106 / 华为技术 HW20261030）、AI 企业方案生成（莫干山 ¥94,700 → ¥78,400）、A9 对公三笔（DD20261107001 ¥8,000 / DD20261106008 ¥12,000 / DD20261105003 ¥20,000）、A11 批次与 PREP 闸门。本页为高保真交互原型，操作仅在本页内演示，不产生真实资金流水。</p>
+    </div>
+  </div>
+</div>
+
+<!-- generic modal -->
+<div class="veil" id="veil" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
+  <div class="modal">
+    <div class="modal-h"><h3 id="dlgTitle">操作</h3><button class="x" type="button" id="dlgClose" aria-label="关闭">×</button></div>
+    <div class="modal-b" id="dlgBody"></div>
+    <div class="modal-f" id="dlgFoot"></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ---------- icons (inline SVG, stroke) ---------- */
+var ICONS={
+ groups:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5S13.9 16 14.5 19M16 5.4a3.2 3.2 0 0 1 0 5.9M17.5 14.9c1.7.6 2.7 1.9 3 4.1"/></svg>',
+ spark:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3zM19 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2z"/></svg>',
+ gift:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="8" width="17" height="4"/><path d="M5 12v8.5h14V12M12 8v12.5M12 8s-4.5.2-4.5-2.2C7.5 3.6 11 3.4 12 8zM12 8s4.5.2 4.5-2.2C16.5 3.6 13 3.4 12 8z"/></svg>',
+ dash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="3.5" width="7.5" height="7.5" rx="1.5"/><rect x="13" y="3.5" width="7.5" height="7.5" rx="1.5"/><rect x="3.5" y="13" width="7.5" height="7.5" rx="1.5"/><rect x="13" y="13" width="7.5" height="7.5" rx="1.5"/></svg>',
+ cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
+ chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 4H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h4v4l5-4h7a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1z"/></svg>',
+ bank:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3.5 9.5L12 4l8.5 5.5M5 10v8M9.7 10v8M14.3 10v8M19 10v8M3.5 20.5h17"/></svg>',
+ phone:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg>',
+ bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15L6 16zM10 21a2.2 2.2 0 0 0 4 0"/></svg>',
+ clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+ gavel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 6l5 5M9.5 3.5l5 5M6 7l5 5M12.8 10.2L7 16a2.1 2.1 0 1 0 3 3l5.8-5.8M3 21.5h9"/></svg>',
+ assign:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M9 3.5a3 3 0 0 1 6 0M9 11h6M9 15h4"/></svg>',
+ doc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2.5h8L19 7.5v14H6zM14 2.5v5h5M9 13h6M9 17h6"/></svg>',
+ pay:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10.5h18M7 15.5h4"/></svg>',
+ timeline:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 3.5v17M5 7h6M5 12h9M5 17h6"/><circle cx="5" cy="7" r="1.4"/><circle cx="5" cy="12" r="1.4"/><circle cx="5" cy="17" r="1.4"/></svg>',
+ call:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4h4l1.5 4.5L8 10a12 12 0 0 0 6 6l1.5-2.5L20 15v4a2 2 0 0 1-2.2 2A17 17 0 0 1 3 6.2 2 2 0 0 1 5 4z"/></svg>',
+ send:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 3L10 14M21 3l-6.5 18-4.5-7-7-4.5L21 3z"/></svg>',
+ link:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>',
+ batch:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5 1.5 0 2.8.5 3.8 1.4M18.5 8.5v7M15 12h7"/></svg>',
+ dl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3.5v11M7.5 10.5L12 15l4.5-4.5M4 19.5h16"/></svg>',
+ check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4.5 12.5l5 5L19.5 7"/></svg>',
+ warn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3.5L22 20H2L12 3.5zM12 10v4.5M12 17.2v.3"/></svg>',
+ qr:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><path d="M13.5 13.5h3v3h-3zM17.5 17.5h3v3h-3z"/></svg>',
+ searchx:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5M9 9l4 4M13 9l-4 4"/></svg>'
+};
+document.querySelectorAll('[data-ic]').forEach(function(el){ var k=el.getAttribute('data-ic'); if(ICONS[k]) el.innerHTML=ICONS[k]; });
+function ic(k){ return '<span class="ic">'+(ICONS[k]||'')+'</span>'; }
+
+/* ---------- data: verbatim from B1 rebuild + AI plan + A9 + A11 ---------- */
+var DEMANDS=[
+ {id:'CT20261107',name:'携程旅行',full:'携程旅行（上海）有限公司',contact:'张明 · 138****6201',people:45,budget:'¥80,000',date:'11/22',dest:'莫干山',type:'会议 + 拓展',status:'待客户确认',st:'wait',av:'携',color:'#2B5FE0',amount:'¥78,400',queue:'today',sla:'今日内确认',
+  next:'催客户书面确认名单与发票抬头，随后批量下单',
+  rows:[['企业名称','携程旅行（上海）有限公司'],['需求编号','CT20261107'],['人数 / 预算','45 人 · ¥80,000'],['出行日期','2026-11-22 至 11-24（3 天 2 晚）'],['目的地偏好','莫干山'],['活动类型','会议 · 拓展 · 晚宴'],['支付主体','企业对公转账'],['发票需求','增值税专用发票（抬头已提供）'],['专属链接','/ent/CT20261107 · 有效期 7 天'],['当前状态','待客户确认方案']],
+  tl:[['需求提交','P11 企业专区提交：45 人 / 预算 ¥8 万 / 11/22 出行','11-07 09:15','ok'],
+      ['AI 生成方案初稿','12 秒生成「莫干山团建包场三日」¥94,700，超预算 ¥14,700','11-07 09:16','ok'],
+      ['AI 优化建议','餐饮改 4 餐 −¥8,100 / 拓展半日 −¥4,000 / 标间 −¥4,200 → ¥78,400','11-07 09:16','ok'],
+      ['管家回电','小林回电确认出行人名单与发票抬头','11-07 09:30','ok'],
+      ['方案发送','已通过 P11 企业专区推送客户，附带行程与预算明细','11-07 10:02','ok'],
+      ['客户确认方案','客户口头确认，待书面回传名单','11-07 10:15','ok'],
+      ['生成专属链接 → 批量下单 → 对公到账激活','待管家执行；A9 到账确认后才发放子券','下一步','now']],
+  settle:{dd:'DD20261107001',amt:'¥8,000.00',bank:'招商银行 6225****8801',match:'流水已匹配',step:3,invoice:'增值税专用发票 · 待开票（服务完成后开具）',paid:'¥8,000',total:'¥78,400',tail:'¥70,400'}},
+ {id:'BD20261106',name:'字节跳动',full:'字节跳动有限公司',contact:'陈悦 · 139****8830',people:60,budget:'¥120,000',date:'11/29',dest:'安吉',type:'团建包场',status:'方案已生成',st:'done',av:'字',color:'#12897C',amount:'¥112,600',queue:'over',sla:'超 24h 未回电',
+  next:'立即回电陈悦确认出行人名单（已超 SLA）',
+  rows:[['企业名称','字节跳动有限公司'],['需求编号','BD20261106'],['人数 / 预算','60 人 · ¥120,000'],['出行日期','2026-11-29 至 12-01'],['目的地偏好','安吉竹海'],['活动类型','团建包场 · 竹林徒步'],['支付主体','企业对公转账'],['发票需求','增值税专用发票'],['对公转账','DD20261106008 · ¥12,000 待审核'],['当前状态','方案已生成 · 待回电']],
+  tl:[['需求提交','P11 企业专区提交：60 人 / 预算 ¥12 万 / 11/29 出行','11-06 16:30','ok'],
+      ['AI 生成方案','安吉竹海包场三日 ¥112,600，控制在预算内','11-06 16:31','ok'],
+      ['回电客户','待管家回电确认出行人名单','超 24h 未回电','over']],
+  settle:{dd:'DD20261106008',amt:'¥12,000.00',bank:'建设银行 6217****2233',match:'凭证已上传 · 待财务审核',step:1,invoice:'增值税专用发票 · 待开票',paid:'¥0（待 A9 审核）',total:'¥112,600',tail:'—'}},
+ {id:'HW20261030',name:'华为技术',full:'华为技术有限公司',contact:'赵磊 · 137****4521',people:500,budget:'¥200,000',date:'全年分批',dest:'全国多目的地',type:'企业福利礼品卡',status:'DEMO 待合规',st:'demo',av:'华',color:'#C9952B',amount:'¥200,000',queue:'week',sla:'本周 · 待法务定性',
+  next:'跟进法务定性结论；闸门未齐前只做意向跟进，不收款、不发正式码',
+  rows:[['企业名称','华为技术有限公司'],['需求编号','HW20261030'],['覆盖人数 / 预算','500 人 · ¥200,000'],['使用方式','全年分批兑换，员工自选套餐'],['支付主体','企业对公转账'],['对公转账','DD20261105003 · ¥20,000 待审核'],['礼品卡批次','A11 · PREP 态未激活（待备案回执）'],['资金性质','已定方向 · 单用途卡备案 + 资金存管（待法务定性成立前提）'],['收入确认','按子券核销进度逐项结转，不按兑换动作'],['当前状态','PREP 态 · 不收对公款 · 待备案回执']],
+  tl:[['采购意向提交','500 人全年福利额度，预算 ¥20 万','10-30 10:00','ok'],
+      ['财务初核','对公转账凭证已上传 A9，待流水核对','10-30 14:20','ok'],
+      ['合规闸门','方向已定：单用途卡备案 + 资金存管；需法务确认「发卡主体与兑付范围是否构成同一品牌特许体系」等成立前提','阻塞中 · 待法务','block'],
+      ['A11 批次激活 / P11 去 PREP 态','四项闸门齐备 + 财务法务双签后执行；确认前不生成正式兑换码','—','']],
+  settle:{dd:'DD20261105003',amt:'¥20,000.00',bank:'工商银行 6222****6677',match:'PREP 态 · 暂不收款核对',step:0,invoice:'礼品卡采购 · 不征税普票（不得开专票）',paid:'¥0（PREP 暂不收款）',total:'¥200,000',tail:'—'}}
+];
+var PLAN_CT={title:'莫干山团建包场三日',meta:'45 人 · 3 天 2 晚 · 11/22 出行 · 含会议与拓展',
+ lines:[['住宿（45人×2晚×¥380）',34200],['餐饮（45人×5餐×¥180）',40500],['活动（会议+拓展+徒步）',12000],['交通（包车）',8000]],
+ draft:94700, save:16300, total:78400, budget:80000,
+ itin:[['Day 1 · 11/22（周日）','09:00 专车接站 · 45 人包车｜12:00 团队午餐 · 竹里馆｜14:00 会议 · 50 人会议室（容纳全员 45 人）+ 投影｜18:00 户外拓展 · 含教练｜19:30 团队晚宴 · 包场'],
+       ['Day 2 · 11/23（周一）','08:00 早餐｜10:00 溪谷徒步 · 分批进行｜12:30 午餐｜15:00 会议 · 复盘 + 颁奖｜19:00 晚宴 · 围炉'],
+       ['Day 3 · 11/24（周二）','08:00 早餐 + 退房｜10:00 观云台 · 自由活动｜12:00 送站']],
+ opts:['餐饮改为 4 餐（取消 Day 3 午餐）→ 节省 ¥8,100','拓展改为半日 → 节省 ¥4,000','住宿改为标间（部分双人住）→ 节省 ¥4,200']};
+var GATES=[['法务书面定性','待书面结论：发卡主体与可兑付商家是否构成同一品牌特许经营体系'],['财务科目确认','待确认：合同负债科目、结转时点、存管比例（品牌发卡企业 40%）与存管账户'],['备案回执','待回执：向省级商务主管部门备案，开展业务日起 30 日内，备案编号待下发'],['存管协议生效','未生效：存管银行 / 账户 / 协议编号待落定，协议生效后方可收款']];
+var PRE=[['出行人名单复核','45 人名单与证件信息逐一核对，含 3 位带家属小孩（源自 P11 其他要求）'],['发票抬头复核','携程旅行（上海）有限公司 · 专票抬头与税号已提供，出行前再次确认'],['车辆与会议确认','包车、50 人会议室（容纳全员 45 人）+ 投影、无线麦提前 1 天与商家锁定'],['特殊需求确认','儿童 / 无障碍需求与餐饮忌口在出发前回访中逐项确认']];
+var POST=[['满意度回访','出行结束后 48 小时内回电联系人，记录满意度与改进项'],['评价与发票送达跟进','确认专票已送达、邀请企业填写执行评价'],['复购跟进','结合年度团建 / 员工福利节奏，记录下一次需求意向并新建跟进']];
+</script>
+
+<script>
+var cur=0, filter='all', editing=false, ordered={}, demoN=3, preDone={}, postDone={}, settleStepOverride={};
+var $=function(id){return document.getElementById(id);};
+function fmt(n){return '¥'+n.toLocaleString('zh-CN');}
+function nowStr(){ var d=new Date(); return '11-17 '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
+var toastTimer=null;
+function toast(msg){ var t=$('toast'); t.innerHTML=msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(function(){t.classList.remove('show');},3600); }
+function D(){ return DEMANDS[cur]; }
+function pushTl(title,desc){ D().tl.push([title,desc,nowStr(),'ok']); renderDetail(); }
+
+/* ---------- queue ---------- */
+var QORDER={over:0,today:1,week:2};
+function renderQueue(){
+  var list=DEMANDS.slice().sort(function(a,b){var qa=QORDER[a.queue]==null?3:QORDER[a.queue];var qb=QORDER[b.queue]==null?3:QORDER[b.queue];return qa-qb;});
+  $('queueList').innerHTML=list.map(function(d){
+    var flag=d.queue==='over'?'<span class="q-flag over">逾期 · '+d.sla+'</span>':(d.queue==='today'?'<span class="q-flag today">今日 · '+d.sla+'</span>':'<span class="q-flag week">本周 · '+d.sla+'</span>');
+    var idx=DEMANDS.indexOf(d);
+    return '<div class="q-row">'+flag+'<div class="q-main"><b>'+d.name+' · '+d.id+'</b><span>'+d.contact+' · '+d.people+' 人 · 预算 '+d.budget+' · '+d.date+' · '+d.dest+'</span></div><div class="q-next">下一步：<b>'+d.next+'</b></div><button class="btn sm" type="button" data-qpick="'+idx+'">打开详情</button></div>';
+  }).join('');
+  $('queueCount').textContent='共 '+DEMANDS.length+' 条待跟进';
+  document.querySelectorAll('[data-qpick]').forEach(function(b){ b.addEventListener('click',function(){ pick(+b.getAttribute('data-qpick')); document.querySelector('.grid3').scrollIntoView({behavior:'smooth',block:'start'}); }); });
+}
+
+/* ---------- demand list ---------- */
+function matchFilter(d){
+  if(filter==='all')return true;
+  if(filter==='over')return d.queue==='over';
+  if(filter==='today')return d.queue==='today';
+  if(filter==='gift')return d.id==='HW20261030';
+  if(filter==='ordered')return !!ordered[d.id];
+  return true;
+}
+function renderList(){
+  var html='', any=false;
+  DEMANDS.forEach(function(d,i){
+    if(!matchFilter(d))return; any=true;
+    html+='<button class="dem'+(i===cur?' on':'')+'" type="button" data-dem="'+i+'">'
+      +'<span class="dem-top"><span class="dem-av" style="background:'+d.color+'">'+d.av+'</span><span><span class="dem-n">'+d.name+'</span><br /><span class="dem-c">'+d.contact+'</span></span><span class="st '+d.st+'" style="margin-left:auto">'+d.status+'</span></span>'
+      +'<span class="dem-meta"><span>'+d.people+' 人</span><span>预算 '+d.budget+'</span><span>'+d.date+'</span><span>'+d.dest+'</span><span>'+d.type+'</span></span>'
+      +'<span class="dem-foot"><span style="font-size:12px" class="'+(d.queue==='over'?'over-txt':'')+'">'+(d.queue==='over'?'超 24h 未回电':d.sla)+'</span><span class="dem-amt">'+d.amount+'</span></span></button>';
+  });
+  $('demList').innerHTML=html;
+  $('demEmpty').hidden=any;
+  document.querySelectorAll('[data-dem]').forEach(function(b){ b.addEventListener('click',function(){ pick(+b.getAttribute('data-dem')); }); });
+  $('navBdg').textContent=DEMANDS.length;
+  $('kpiDemands').innerHTML=DEMANDS.length+' <small>条</small>';
+}
+
+/* ---------- detail ---------- */
+function renderDetail(){
+  var d=D();
+  $('detailTitle').textContent=d.name+' · '+(d.id==='HW20261030'?'员工福利礼品卡':'2026 年度团建');
+  $('detailRows').innerHTML=d.rows.map(function(r){return '<div class="row"><span class="rl">'+r[0]+'</span><span class="rv">'+r[1]+'</span></div>';}).join('');
+  $('detailTl').innerHTML=d.tl.map(function(t){
+    var cls=t[3]==='now'?'now':(t[3]==='block'?'block':(t[3]==='over'?'over':''));
+    var timeCls=t[3]==='over'?' class="over"':'';
+    return '<div class="tl-i '+cls+'"><div class="tl-t">'+t[0]+'<time'+timeCls+'>'+t[2]+'</time></div><div class="tl-d">'+t[1]+'</div></div>';
+  }).join('');
+  var s=d.settle;
+  $('fundLinks').innerHTML=
+    '<button class="lk" type="button" data-goto2="settleSec"><span class="lk-ic">'+ic('doc')+'</span><span><span class="lk-n">对公转账 '+s.dd+' · '+s.amt+'</span><br /><span class="lk-d">'+s.bank+' · '+s.match+' · 确认到账后激活订单</span></span><span class="chev">›</span></button>'
+   +'<button class="lk" type="button" data-goto2="settleSec"><span class="lk-ic">'+ic('doc')+'</span><span><span class="lk-n">'+s.invoice+'</span><br /><span class="lk-d">'+d.full+'</span></span><span class="chev">›</span></button>'
+   +'<button class="lk" type="button" id="refundLink"><span class="lk-ic">'+ic('pay')+'</span><span><span class="lk-n">退款冲减反向流水入口（A13 对账）</span><br /><span class="lk-d">企业订单发生退款时，按「GMV 不回冲、单列退款冲减」写入流水；导出带净 GMV 水印</span></span><span class="chev">›</span></button>';
+  document.querySelectorAll('[data-goto2]').forEach(function(b){ b.addEventListener('click',function(){ document.getElementById('settleSec').scrollIntoView({behavior:'smooth'}); }); });
+  $('refundLink').addEventListener('click',function(){ toast('已定位 A13 退款资金影响对账口径：<b>GMV 不回冲 · 退款单列冲减 · 净 GMV 报表</b>（本端只读衔接）'); });
+  renderPlan(); renderSettle(); renderChecks();
+  $('reviewFor').textContent='当前需求：'+d.name+'（'+d.id+'）';
+}
+
+/* ---------- plan ---------- */
+function renderPlan(){
+  var d=D(), box=$('planBox');
+  if(d.id==='BD20261106'){
+    box.innerHTML='<div class="plan"><div class="plan-h"><div class="plan-tag">AI GENERATED PLAN</div><div class="plan-n">安吉竹海包场三日</div><div class="plan-m">60 人 · 11/29 出行 · 团建包场 + 竹林徒步</div></div><div class="plan-b">'
+     +'<div class="bline tot"><span>方案合计（预算 ¥120,000 内）</span><b>¥112,600</b></div>'
+     +'<p style="font-size:12.5px;color:var(--tx2);margin-top:6px">AI 已生成，尚未回电确认出行人名单。回电后即可发送方案，明细行程以 AI 生成台的结构化方案为准。</p></div>'
+     +'<div class="plan-f">'+ic('warn')+'<div><b>下一步动作：</b>先回电客户（已超 24h SLA），再发送方案。</div></div></div>';
+    return;
+  }
+  if(d.id==='HW20261030'){
+    box.innerHTML='<div class="plan"><div class="plan-h"><div class="plan-tag">PREP · WELFARE PLAN</div><div class="plan-n">员工福利礼品卡发放方案</div><div class="plan-m">500 人 · ¥200,000 · 全年分批 · 员工自选套餐兑换</div></div><div class="plan-b">'
+     +'<div class="bline"><span>采购意向</span><b>¥200,000</b></div><div class="bline"><span>对公转账（待审核）</span><b>DD20261105003 · ¥20,000</b></div><div class="bline tot"><span>批次状态</span><b style="color:var(--gold)">PREP 未激活</b></div>'
+     +'<p style="font-size:12.5px;color:var(--tx2);margin-top:6px">四项 LIVE 闸门未齐备：不收款、不生成正式兑换码。发放进度与闸门状态见下方「礼品卡 / 企业福利发放进度」。</p></div>'
+     +'<div class="plan-f">'+ic('gavel')+'<div>团建四组操作不适用于礼品卡意向：请在下方批次区跟进闸门，或回电客户同步合规进度。</div></div></div>';
+    return;
+  }
+  var p=PLAN_CT;
+  var lines=p.lines.map(function(l,i){
+    return '<div class="bline"><span>'+l[0]+'</span>'+(editing?'<input type="number" value="'+l[1]+'" data-line="'+i+'" aria-label="'+l[0]+'" />':'<b>'+fmt(l[1])+'</b>')+'</div>';
+  }).join('');
+  var itin=p.itin.map(function(x){return '<p><b>'+x[0]+'</b><br />'+x[1]+'</p>';}).join('');
+  var opts=p.opts.map(function(o,i){return '<p>'+(i+1)+'. '+o+'</p>';}).join('');
+  box.innerHTML='<div class="plan"><div class="plan-h"><div class="plan-tag">AI GENERATED PLAN</div><div class="plan-n">'+p.title+'</div><div class="plan-m">'+p.meta+'</div></div>'
+   +'<div class="plan-b">'+lines
+   +'<div class="bline err"><span>初稿合计</span><b>'+fmt(p.draft)+' · 超预算 '+fmt(p.draft-p.budget)+'</b></div>'
+   +'<div class="bline save"><span>AI 优化三条（餐饮 4 餐 / 拓展半日 / 标间）</span><b>−'+fmt(p.save)+'</b></div>'
+   +'<div class="bline tot"><span>优化后合计</span><b>'+fmt(p.total)+'</b></div></div>'
+   +'<div class="plan-it"><h4>行程安排（AI 结构化方案）</h4>'+itin+'<h4>AI 优化建议</h4>'+opts+'</div>'
+   +'<div class="plan-f">'+ic('check')+'<div>控制在客户预算 ¥80,000 内。<b>需人工确认</b>：出行人名单、发票抬头、儿童 / 无障碍需求。</div></div></div>'
+   +'<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn sm" type="button" id="applyOptBtn">应用优化建议</button><button class="btn sm" type="button" id="editPlanBtn">'+(editing?'保存编辑':'编辑方案')+'</button></div>';
+  $('applyOptBtn').addEventListener('click',function(){ toast('已应用三条优化：<b>¥94,700 → ¥78,400</b>，控制在预算 ¥80,000 内'); pushTl('应用 AI 优化建议','餐饮 4 餐 / 拓展半日 / 标间 → 优化后合计 ¥78,400', ''); renderDetail(); });
+  $('editPlanBtn').addEventListener('click',function(){
+    if(editing){ /* save */
+      document.querySelectorAll('[data-line]').forEach(function(inp){ var i=+inp.getAttribute('data-line'); PLAN_CT.lines[i][1]=Math.max(0,parseInt(inp.value||'0',10)); });
+      PLAN_CT.draft=PLAN_CT.lines.reduce(function(a,l){return a+l[1];},0); PLAN_CT.total=PLAN_CT.draft-PLAN_CT.save;
+      editing=false; pushTl('管家编辑方案','已人工调整预算明细，编辑后初稿 '+fmt(PLAN_CT.draft)+' · 优化后 '+fmt(PLAN_CT.total)); toast('方案已保存并写入时间线：优化后合计 <b>'+fmt(PLAN_CT.total)+'</b>');
+    } else { editing=true; toast('已进入编辑态：直接修改右侧金额，保存后写入时间线'); }
+    renderPlan();
+  });
+}
+
+/* ---------- settlement (A9 read-only) ---------- */
+var SETTLE_STEPS=[['待对公','企业发起对公转账'],['凭证已提交','凭证上传 A9'],['流水已匹配','银行流水自动匹配'],['待确认到账','财务双核对中'],['已激活','订单激活 + 开票跟进']];
+function renderSettle(){
+  var d=D(), s=d.settle, curStep=settleStepOverride[d.id]!=null?settleStepOverride[d.id]:s.step;
+  if(d.id==='HW20261030'){
+    $('settleBody').innerHTML='<div class="steps">'+SETTLE_STEPS.map(function(st,i){ return '<div class="step block"><div class="dot">!</div><div class="sl">'+st[0]+'</div><div class="sd">'+(i===0?'PREP 暂停':'闸门未齐')+'</div></div>'; }).join('')+'</div>'
+     +'<div class="kv"><span>对公单号</span><b>'+s.dd+' · '+s.amt+'</b></div><div class="kv"><span>付款账户</span><b>'+s.bank+'</b></div><div class="kv"><span>当前状态</span><b style="color:var(--gold)">PREP 态 · 四项闸门未齐，暂不收款、不激活</b></div><div class="kv"><span>发票口径</span><b>'+s.invoice+'</b></div>';
+    return;
+  }
+  $('settleBody').innerHTML='<div class="steps">'+SETTLE_STEPS.map(function(st,i){
+      var cls=i<curStep?'done':(i===curStep?'now':''); var dot=i<curStep?'✓':(i+1);
+      return '<div class="step '+cls+'"><div class="dot">'+dot+'</div><div class="sl">'+st[0]+'</div><div class="sd">'+st[1]+'</div></div>';
+    }).join('')+'</div>'
+   +'<div class="kv"><span>当前需求 / 订单总额</span><b>'+d.name+' · '+s.total+'</b></div>'
+   +'<div class="kv"><span>对公转账</span><b>'+s.dd+' · '+s.amt+' · '+s.bank+'</b></div>'
+   +'<div class="kv"><span>核对状态</span><b>'+s.match+'</b></div>'
+   +'<div class="kv"><span>已到账 / 待补尾款</span><b>'+s.paid+' / '+s.tail+'</b></div>'
+   +'<div class="kv"><span>发票</span><b>'+s.invoice+'</b></div>'
+   +(ordered[d.id]?'<div class="kv"><span>企业订单</span><b style="color:var(--warn)">'+ordered[d.id]+' · 待激活（A9 确认到账后自动激活，不提前发放子券）</b></div>':'');
+}
+
+/* ---------- checks ---------- */
+function renderChecks(){
+  function item(arr,i,prefix,doneMap){
+    var done=!!doneMap[D().id+'-'+prefix+i];
+    return '<div class="check-item"><button class="check-btn'+(done?' done':'')+'" type="button" data-check="'+prefix+':'+i+'" aria-label="标记完成：'+arr[i][0]+'">'+(done?ic('check'):'')+'</button><div><b>'+arr[i][0]+(done?' · 已完成':'')+'</b><span>'+arr[i][1]+'</span></div></div>';
+  }
+  $('preChecks').innerHTML=PRE.map(function(_,i){return item(PRE,i,'pre',preDone);}).join('');
+  $('postChecks').innerHTML=POST.map(function(_,i){return item(POST,i,'post',postDone);}).join('');
+  document.querySelectorAll('[data-check]').forEach(function(b){ b.addEventListener('click',function(){
+    var parts=b.getAttribute('data-check').split(':'); var kind=parts[0], i=+parts[1]; var key=D().id+'-'+kind+i;
+    if(kind==='pre'){ preDone[key]=!preDone[key]; if(preDone[key]) pushTl('出行前复核 · '+PRE[i][0], PRE[i][1]); }
+    else { postDone[key]=!postDone[key]; if(postDone[key]) pushTl((i===2?'复购跟进':'行后回访')+' · '+POST[i][0], POST[i][1]); }
+    renderChecks(); renderDetail();
+  }); });
+}
+
+/* ---------- gates & demo codes ---------- */
+function renderGates(){
+  $('gateList').innerHTML=GATES.map(function(g,i){ return '<div class="gate"><span class="g-ic wait">'+(i+1)+'</span><div><b>'+g[0]+' · 未齐备</b><span>'+g[1]+'</span></div></div>'; }).join('');
+  var codes=[]; for(var i=0;i<demoN;i++) codes.push('demo_GC011'+String(4821+i*7)+'••••');
+  $('demoCodes').innerHTML=codes.map(function(c){return '<span class="code-chip">'+c+'</span>';}).join('');
+}
+
+/* ---------- modal ---------- */
+var dlgConfirm=null;
+function openDlg(title,bodyHTML,footHTML,onConfirm){
+  $('dlgTitle').textContent=title; $('dlgBody').innerHTML=bodyHTML; $('dlgFoot').innerHTML=footHTML||'';
+  dlgConfirm=onConfirm||null; $('veil').classList.add('open');
+  var c=$('dlgConfirm'); if(c) c.addEventListener('click',function(){ if(dlgConfirm) dlgConfirm(); });
+  var x=$('dlgCancel'); if(x) x.addEventListener('click',closeDlg);
+}
+function closeDlg(){ $('veil').classList.remove('open'); }
+$('dlgClose').addEventListener('click',closeDlg);
+$('veil').addEventListener('click',function(e){ if(e.target===$('veil')) closeDlg(); });
+document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeDlg(); });
+function foot(cancelTxt,confirmTxt,danger){
+  return '<button class="btn" type="button" id="dlgCancel">'+(cancelTxt||'取消')+'</button><button class="btn '+(danger?'gold':'pri')+'" type="button" id="dlgConfirm">'+(confirmTxt||'确认')+'</button>';
+}
+function impact(txt){ return '<div class="impact">'+ic('warn')+'<div>'+txt+'</div></div>'; }
+
+/* ---------- four actions ---------- */
+function actGuardGift(){ if(D().id==='HW20261030'){ toast('该需求为<b>礼品卡 PREP 意向</b>：闸门未齐前不走团建下单链路，请在礼品卡批次区跟进闸门'); document.getElementById('giftSec').scrollIntoView({behavior:'smooth'}); return true; } return false; }
+$('actCall').addEventListener('click',function(){
+  var d=D();
+  openDlg('回电客户 · '+d.name,
+    '<div class="kv"><span>联系人</span><b>'+d.contact+'</b></div><div class="kv"><span>需求</span><b>'+d.id+' · '+d.people+' 人 · 预算 '+d.budget+'</b></div><div class="field" style="margin-top:12px"><label for="callNote">回电记录（将写入跟进时间线）</label><textarea id="callNote">已回电确认出行人名单与发票抬头，客户表示方案方向认可。</textarea></div>',
+    foot('取消','确认回电并记录'), function(){ var v=$('callNote').value.trim()||'已回电客户'; pushTl('管家回电', v+'（'+d.contact+'）'); if(d.queue==='over'){ d.queue='today'; d.sla='今日已回电'; renderQueue(); } closeDlg(); toast('回电记录已写入 <b>'+d.name+'</b> 的跟进时间线'); });
+});
+$('actSend').addEventListener('click',function(){
+  if(actGuardGift())return; var d=D();
+  openDlg('发送方案给企业 · 二次确认',
+    '<div class="kv"><span>接收方</span><b>'+d.full+' · '+d.contact+'</b></div><div class="kv"><span>方案</span><b>'+(d.id==='CT20261107'?'莫干山团建包场三日 · ¥78,400':'安吉竹海包场三日 · ¥112,600')+'</b></div><div class="kv"><span>送达方式</span><b>P11 企业专区推送 + 短信提醒</b></div>'+impact('影响面：方案发出后进入「24 小时内确认」SLA 计时；客户确认前价格与库存不锁定。请确认已完成人工复核（名单、发票抬头、特殊需求）。'),
+    foot('再检查一下','确认发送方案'), function(){ pushTl('方案发送','已通过 P11 企业专区推送客户，附带行程与预算明细 · 进入 24h 确认计时'); closeDlg(); toast('方案已发送给 <b>'+d.name+'</b> · 客户可在 P11 企业专区查看'); });
+});
+$('actLink').addEventListener('click',function(){
+  if(actGuardGift())return; var d=D(); var link='/ent/'+d.id;
+  openDlg('企业专属链接',
+    '<div class="kv"><span>专属链接</span><b>'+link+' · 有效期 7 天</b></div><div class="kv"><span>用途</span><b>企业查看方案、回传出行人名单、确认批量下单</b></div>'+impact('链接仅对本需求企业可见；名单回传完成后，批量下单的出行人校验将自动通过。'),
+    foot('关闭','复制链接并记录'), function(){ pushTl('生成专属链接','专属链接 '+link+' · 有效期 7 天，已发送给 '+d.contact); closeDlg(); toast('专属链接 <b>'+link+'</b> 已生成并写入时间线'); });
+});
+function openBatch(){
+  if(actGuardGift())return; var d=D();
+  if(d.id==='BD20261106'){ toast('字节跳动尚未完成回电确认：请先「回电客户」再批量下单，避免名单未确认先占库存'); return; }
+  var s=d.settle;
+  openDlg('批量下单 · '+d.name+' 2026 年度团建',
+    '<div class="kv"><span>关联需求</span><b>'+d.id+' · '+d.people+' 人</b></div><div class="kv"><span>方案</span><b>莫干山团建包场三日</b></div><div class="kv"><span>出行日期</span><b>2026-11-22 至 11-24</b></div><div class="kv"><span>出行人导入</span><b>Excel 已上传 · 45 / 45 校验通过</b></div><div class="kv"><span>支付主体</span><b>企业对公转账</b></div><div class="kv"><span>订单总额</span><b>¥78,400.00</b></div><div class="kv"><span>已到账</span><b style="color:var(--ok)">¥8,000.00（'+s.dd+'）</b></div><div class="kv"><span>待补尾款</span><b style="color:var(--warn)">¥70,400.00</b></div><div class="kv"><span>发票</span><b>团建定制 · 增值税专用发票 · 待开（礼品卡采购另按不征税普票）</b></div>'
+    +impact('对公转账需财务在 A9 完成「凭证 + 银行流水」双核对并确认到账后才激活订单；当前仅到账 ¥8,000，批量下单将生成<b>待激活</b>订单，不会提前发放子券。一码多核：45 人 × N 项服务，核销码发在子券上。此操作生成企业订单并占用共享池库存，提交后不可自行撤销。'),
+    foot('取消','确认批量下单'), function(){
+      var oid='ENT-'+d.id+'-01'; ordered[d.id]=oid;
+      pushTl('批量下单','已生成企业订单 '+oid+'（待激活）· 总额 ¥78,400 · 已到账 ¥8,000 · 待补尾款 ¥70,400 · A9 确认到账后激活并发放子券');
+      closeDlg(); renderSettle(); renderList(); toast('企业订单 <b>'+oid+'</b> 已生成 · 状态：待激活（等待 A9 确认到账）');
+    });
+}
+$('actBatch').addEventListener('click',openBatch);
+$('topBatchBtn').addEventListener('click',openBatch);
+
+/* ---------- follow-up note / scripts ---------- */
+var pendingScript='';
+function openNote(prefill){
+  openDlg('记录跟进 · '+D().name,
+    '<div class="field"><label for="noteType">跟进类型</label><select id="noteType"><option>电话回访</option><option>方案沟通</option><option>对公与发票跟进</option><option>出行前复核</option><option>行后回访</option><option>复购跟进</option></select></div><div class="field"><label for="noteText">跟进内容（将写入时间线，可追溯）</label><textarea id="noteText">'+(prefill||'')+'</textarea></div>',
+    foot('取消','保存到时间线'), function(){ var t=$('noteText').value.trim(); if(!t){ toast('请先填写跟进内容'); return; } pushTl($('noteType').value, t); closeDlg(); toast('跟进记录已保存到 <b>'+D().name+'</b> 时间线'); });
+}
+$('addNoteBtn').addEventListener('click',function(){ openNote(pendingScript); pendingScript=''; });
+document.querySelectorAll('[data-script]').forEach(function(b){ b.addEventListener('click',function(){
+  var map={call:'（话术·回电开场）已按话术完成首电沟通，确认人数、日期与必须保留环节，承诺今日内发送结构化方案。',confirm:'（话术·方案催确认）已提醒客户方案 ¥78,400 与专属链接 7 天有效期，待名单与发票抬头书面确认。',pay:'（话术·尾款提醒）已同步对公进度：已到账 ¥8,000（DD20261107001），待补尾款 ¥70,400，A9 双核对后激活。',revisit:'（话术·行后回访）已完成满意度回访并同步发票送达进度，已询问年度框架 / 员工福利复购意向。'};
+  pendingScript=map[b.getAttribute('data-script')]||''; openNote(pendingScript); pendingScript='';
+}); });
+document.querySelectorAll('[data-tpl]').forEach(function(b){ b.addEventListener('click',function(){ toast('已选用 <b>'+b.getAttribute('data-tpl')+'</b> · 可在 AI 生成台重新生成时套用该结构'); document.getElementById('aiSec').scrollIntoView({behavior:'smooth'}); }); });
+
+/* ---------- AI generation (12s feel) ---------- */
+var aiTimer=null;
+$('aiGenBtn').addEventListener('click',function(){
+  if(D().id==='HW20261030'){ toast('礼品卡意向不生成团建方案：请跟进 <b>PREP 闸门</b> 与发放进度'); return; }
+  $('aiIdle').hidden=true; $('aiDone').hidden=true; $('aiRunning').hidden=false;
+  var fill=$('aiBarFill'), pct=$('aiPct'), steps=document.querySelectorAll('#aiSteps div');
+  steps.forEach(function(s){ s.className=''; });
+  var start=Date.now(), DUR=12000;
+  clearInterval(aiTimer);
+  aiTimer=setInterval(function(){
+    var p=Math.min(1,(Date.now()-start)/DUR); fill.style.width=(p*100)+'%'; pct.textContent=Math.round(p*100)+'%';
+    var si=Math.min(3,Math.floor(p*4)); steps.forEach(function(s,i){ s.className=i<si?'ok':(i===si?'on':''); });
+    if(p>=1){ clearInterval(aiTimer); $('aiRunning').hidden=true; $('aiDone').hidden=false; $('aiIdle').hidden=false;
+      pushTl('AI 重新生成方案','12 秒生成结构化商务方案初稿 · 已标注「需人工确认」，待管家复核后发送'); toast('AI 方案生成完成 · <b>需人工确认</b>后方可发送'); }
+  },200);
+});
+$('aiTplBtn').addEventListener('click',function(){ document.getElementById('scriptSec').scrollIntoView({behavior:'smooth'}); toast('方案模板在下方「常用话术 · 方案模板」区选用'); });
+
+/* ---------- P11 submit simulation (loop entry) ---------- */
+function openP11(){
+  openDlg('模拟企业从 P11 企业专区提交需求',
+   '<p style="font-size:12.5px;color:var(--tx2);margin-bottom:12px">以下字段与 C 端 P11 企业专区提交表单一致。提交后需求将进入左侧 B1 列表，状态为「新需求 · 待跟进」，并出现在待跟进队列最前。</p>'
+   +'<div class="field" id="fEnt"><label for="pEnt">企业名称 <i>*</i></label><input id="pEnt" placeholder="如：示例企业（请填写演示企业名）" /><div class="ferr">请填写企业名称</div></div>'
+   +'<div class="field"><label>参与人数 *</label><div class="seg" id="pPeople"><button type="button">10-20 人</button><button type="button" class="on">20-30 人</button><button type="button">30-50 人</button><button type="button">50 人以上</button></div></div>'
+   +'<div class="field"><label>预算（人均）*</label><div class="seg" id="pBudget"><button type="button">¥600-1,000</button><button type="button" class="on">¥1,000-1,500</button><button type="button">¥1,500-2,500</button><button type="button">¥2,500 以上</button></div></div>'
+   +'<div class="field" id="fDate"><label for="pDate">出行日期 <i>*</i></label><input id="pDate" type="date" /><div class="ferr">请选择出行日期</div></div>'
+   +'<div class="field"><label>需要的环节（多选）</label><div class="seg" id="pParts"><button type="button" class="on">住宿</button><button type="button">团队晚宴</button><button type="button">会议场地</button><button type="button" class="on">户外拓展</button><button type="button">接送包车</button><button type="button">摄影跟拍</button></div></div>'
+   +'<div class="field"><label for="pOther">其他要求</label><textarea id="pOther" placeholder="如：需要投影和无线麦，有同事带家属小孩…"></textarea></div>'
+   +'<div class="field" id="fContact"><label for="pContact">联系人 / 手机 <i>*</i></label><input id="pContact" placeholder="如：王经理 · 138****0000" /><div class="ferr">请填写联系人 / 手机</div></div>',
+   foot('取消','提交需求，进入 B1'), function(){
+     var ok=true;
+     [['fEnt','pEnt'],['fDate','pDate'],['fContact','pContact']].forEach(function(pair){ var f=$(pair[0]), v=$(pair[1]).value.trim(); f.classList.toggle('invalid',!v); if(!v) ok=false; });
+     if(!ok){ toast('表单校验未通过：请补全标红字段（错误态）'); return; }
+     var name=$('pEnt').value.trim();
+     var peopleTxt=document.querySelector('#pPeople .on').textContent;
+     var n=parseInt(peopleTxt,10)||20;
+     DEMANDS.unshift({id:'NEW'+Date.now().toString().slice(-6),name:name,full:name,contact:$('pContact').value.trim(),people:n,budget:document.querySelector('#pBudget .on').textContent+' / 人',date:$('pDate').value.slice(5).replace('-','/'),dest:'待管家确认',type:Array.prototype.map.call(document.querySelectorAll('#pParts .on'),function(x){return x.textContent;}).join(' · ')||'团建定制',status:'新需求待跟进',st:'new',av:name.slice(0,1),color:'#5B6477',amount:'待 AI 报价',queue:'today',sla:'2 小时内首次回电',
+       next:'2 小时内首次回电，确认人数 / 日期 / 必备环节后生成 AI 方案',
+       rows:[['企业名称',name],['需求编号','提交后系统生成'],['人数 / 预算',peopleTxt+' · '+document.querySelector('#pBudget .on').textContent+' / 人'],['出行日期',$('pDate').value],['活动类型',Array.prototype.map.call(document.querySelectorAll('#pParts .on'),function(x){return x.textContent;}).join(' · ')],['其他要求',$('pOther').value.trim()||'（无）'],['支付主体','企业对公转账'],['当前状态','新需求 · 待管家跟进']],
+       tl:[['需求提交','P11 企业专区提交（本页模拟）：'+peopleTxt+' / '+$('pDate').value+' 出行',nowStr(),'now'],['管家跟进','待管家在 2 小时内首次回电','下一步','']],
+       settle:{dd:'—',amt:'—',bank:'—',match:'尚未发起对公转账',step:0,invoice:'待确认（团建专票 / 礼品卡不征税普票）',paid:'¥0',total:'待报价',tail:'—'}});
+     cur=0; filter='all'; document.querySelectorAll('#demFilters .chip').forEach(function(c){c.classList.toggle('on',c.getAttribute('data-f')==='all');});
+     renderQueue(); renderList(); renderDetail(); closeDlg();
+     toast('新需求已进入 B1：<b>'+name+'</b> · 状态「新需求待跟进」，已置顶待跟进队列');
+   });
+  document.querySelectorAll('.seg').forEach(function(seg){ seg.querySelectorAll('button').forEach(function(b){ b.addEventListener('click',function(){ if(seg.id==='pParts'){ b.classList.toggle('on'); } else { seg.querySelectorAll('button').forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); } }); }); });
+}
+$('p11Btn').addEventListener('click',openP11);
+$('navP11').addEventListener('click',openP11);
+
+/* ---------- misc wiring ---------- */
+function pick(i){ cur=i; editing=false; renderList(); renderDetail(); }
+document.querySelectorAll('[data-goto]').forEach(function(b){ b.addEventListener('click',function(){ var t=document.getElementById(b.getAttribute('data-goto')); if(t) t.scrollIntoView({behavior:'smooth',block:'start'}); }); });
+document.querySelectorAll('#demFilters .chip').forEach(function(c){ c.addEventListener('click',function(){ filter=c.getAttribute('data-f'); document.querySelectorAll('#demFilters .chip').forEach(function(x){x.classList.toggle('on',x===c);}); renderList(); }); });
+$('clearFilterBtn').addEventListener('click',function(){ filter='all'; document.querySelectorAll('#demFilters .chip').forEach(function(x){x.classList.toggle('on',x.getAttribute('data-f')==='all');}); renderList(); });
+$('topSearch').addEventListener('input',function(e){
+  var q=e.target.value.trim(); if(!q){ renderList(); return; }
+  var idx=DEMANDS.findIndex(function(d){ return (d.name+d.id+d.contact+d.full).indexOf(q)>-1; });
+  if(idx>-1){ pick(idx); } else { $('demList').innerHTML=''; $('demEmpty').hidden=false; }
+});
+$('editDemBtn').addEventListener('click',function(){ openNote(''); toast('编辑需求：在跟进记录中修正字段，保存后写入时间线留痕'); });
+$('exportBtn').addEventListener('click',function(){ toast('已导出需求清单（演示）：含净 GMV 口径水印 · 退款单列冲减'); });
+$('bellBtn').addEventListener('click',function(){ toast('待办提醒：<b>字节跳动超 24h 未回电</b> · 携程旅行待书面确认 · 华为礼品卡待法务定性'); });
+$('syncBtn').addEventListener('click',function(){ $('settleErr').hidden=false; toast('同步 A9 失败（演示错误态）：可点「重试同步」恢复'); });
+$('settleRetry').addEventListener('click',function(){ $('settleErr').hidden=true; renderSettle(); toast('已重新同步 A9 对公进度 · <b>'+D().settle.dd+'</b> 状态最新'); });
+$('genDemoBtn').addEventListener('click',function(){ demoN+=5; renderGates(); toast('已补生成 5 个 <b>DEMO</b> 兑换码（demo_ 前缀）· 生成动作已记入操作日志'); });
+$('aiSec').addEventListener('click',function(){});
+
+/* ---------- init: skeleton -> content ---------- */
+renderQueue(); renderGates();
+setTimeout(function(){ $('sklWrap').hidden=true; $('mainGrid').hidden=false; renderList(); renderDetail(); }, 850);
+</script>
+</body>
+</html>

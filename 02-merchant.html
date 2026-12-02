@@ -1,0 +1,830 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>云栖度假 · 商家端</title>
+<style>
+:root{
+  --bg:#121613; --bg2:#171c18; --surface:#1d241f; --surface2:#242d26; --surface3:#2b362d;
+  --line:#334036; --line2:#3f4f42;
+  --text:#eef3ee; --text2:#b9c4ba; --text3:#8a9a8d;
+  --brand:#7fb069; --brand-d:#5b8c4a; --brand-l:#22301f;
+  --gold:#e0b458; --gold-l:#332a17;
+  --ok:#4ade80; --ok-l:#173324; --warn:#f0b35e; --warn-l:#3a2b14; --err:#f28b82; --err-l:#3d2220; --info:#7cc7bb; --info-l:#173330;
+  --r:14px; --r-sm:10px;
+  --font:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+button,[role="button"],select,input,textarea{font:inherit;color:inherit}
+button,[role="button"],select,summary,input:not([type="checkbox"]){min-height:44px}
+button{cursor:pointer}
+a{color:var(--info)}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+h1,h2,h3{margin:0;line-height:1.3}
+p{margin:0}
+.mono{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+.small{font-size:12.5px;color:var(--text2)}
+.muted{color:var(--text3)}
+/* ---------- top identity bar ---------- */
+.topbar{position:sticky;top:0;z-index:40;background:rgba(18,22,19,.96);border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+.topbar-in{max-width:1180px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.avatar{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#3f6212,#7fb069);display:grid;place-items:center;font-size:20px;font-weight:800;color:#fff;flex:none}
+.shop h1{font-size:17px}
+.shop .sub{font-size:12.5px;color:var(--text2)}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid var(--line2);background:var(--surface);white-space:nowrap}
+.pill .dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.pill.gold{color:var(--gold);border-color:#6b5626;background:var(--gold-l)}
+.pill.warn{color:var(--warn);border-color:#6b4d1f;background:var(--warn-l)}
+.pill.err{color:var(--err);border-color:#7a3a36;background:var(--err-l)}
+.pill.ok{color:var(--ok);border-color:#2f5c3d;background:var(--ok-l)}
+.pill.info{color:var(--info);border-color:#2f5a53;background:var(--info-l)}
+.top-actions{margin-left:auto;display:flex;gap:8px;align-items:center}
+.iconbtn{width:44px;height:44px;border-radius:12px;border:1px solid var(--line2);background:var(--surface);display:grid;place-items:center;font-size:18px;position:relative}
+.iconbtn .badge{position:absolute;top:2px;right:2px;background:#c2410c;color:#fff;font-size:10px;font-weight:700;min-width:18px;height:18px;border-radius:999px;display:grid;place-items:center;padding:0 4px}
+/* ---------- loop stepper ---------- */
+.loopwrap{max-width:1180px;margin:0 auto;padding:14px 16px 0}
+.loop{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
+.loop h2{font-size:13px;color:var(--text2);font-weight:700;letter-spacing:.02em;margin-bottom:10px}
+.steps{display:flex;gap:0;overflow-x:auto;padding-bottom:2px}
+.step{flex:1 0 auto;display:flex;align-items:center;gap:8px;min-width:0}
+.step button{display:flex;align-items:center;gap:8px;background:none;border:0;padding:6px 4px;text-align:left;color:var(--text2);font-size:13px;font-weight:600}
+.step .n{width:26px;height:26px;border-radius:50%;border:2px solid var(--line2);display:grid;place-items:center;font-size:12px;flex:none;background:var(--surface2)}
+.step.done .n{background:var(--brand-d);border-color:var(--brand-d);color:#fff}
+.step.now .n{border-color:var(--gold);color:var(--gold)}
+.step.now button{color:var(--text)}
+.step .bar{flex:1;height:2px;background:var(--line);min-width:14px;margin:0 4px}
+.step.done .bar{background:var(--brand-d)}
+/* ---------- layout ---------- */
+.shell{max-width:1180px;margin:0 auto;padding:14px 16px 96px;display:grid;grid-template-columns:208px 1fr;gap:18px;align-items:start}
+.sidenav{position:sticky;top:86px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:10px;display:flex;flex-direction:column;gap:4px}
+.sidenav button,.sidenav .navlink{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:10px 12px;color:var(--text2);font-weight:600;font-size:14.5px;min-height:44px}
+.sidenav button.on{background:var(--brand-l);color:#cfe8c2}
+.sidenav .sep{height:1px;background:var(--line);margin:6px 2px}
+.sidenav .cap{font-size:11.5px;color:var(--text3);padding:6px 12px 2px;font-weight:700}
+.view{display:none}
+.view.on{display:block;animation:fade .18s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.vhead{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.vhead h2{font-size:22px}
+.vhead .desc{color:var(--text2);font-size:13.5px;margin-top:2px;max-width:640px}
+.vhead .sp{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+/* cards & grids */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.card h3{font-size:15.5px;margin-bottom:8px}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:900px){.g4{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:1fr}}
+@media(max-width:560px){.g2,.g4{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr}}
+.kpi .label{font-size:12.5px;color:var(--text2);font-weight:600}
+.kpi .num{font-size:26px;font-weight:800;margin:2px 0}
+.kpi .delta{font-size:12.5px}
+.up{color:var(--ok)}.down{color:var(--err)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:11px;border:1px solid var(--line2);background:var(--surface2);padding:9px 16px;font-weight:700;font-size:14px;min-height:44px;text-decoration:none;color:var(--text)}
+.btn.primary{background:var(--brand-d);border-color:var(--brand-d);color:#fff}
+.btn.gold{background:#8a6420;border-color:#8a6420;color:#fff}
+.btn.danger{background:transparent;border-color:#7a3a36;color:var(--err)}
+.btn.ghost{background:transparent}
+.btn.big{width:100%;min-height:58px;font-size:17px;border-radius:14px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sm{min-height:38px;padding:6px 12px;font-size:13px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line2);background:var(--surface);border-radius:999px;padding:7px 14px;font-weight:600;font-size:13.5px;min-height:38px}
+.chip.on{background:var(--brand-l);border-color:var(--brand-d);color:#cfe8c2}
+.list{display:flex;flex-direction:column;gap:10px}
+.rowitem{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.rowitem .grow{flex:1;min-width:200px}
+.rowitem h3{font-size:15px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:13.5px}
+.kv dt{color:var(--text3)}.kv dd{margin:0}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--text3);font-size:12.5px;font-weight:700}
+.tablewrap{overflow-x:auto}
+/* calendar */
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal .dow{text-align:center;font-size:12px;color:var(--text3);font-weight:700;padding:4px 0}
+.cal .cell{border:1px solid var(--line);border-radius:10px;padding:7px 6px;min-height:62px;background:var(--surface2);font-size:12px;cursor:pointer;text-align:left;width:100%;color:var(--text)}
+.cal .cell b{font-size:14px}
+.cal .cell .left{display:block;margin-top:2px;font-weight:700}
+.cal .cell.plenty{border-color:#2f5c3d}.cal .cell.plenty .left{color:var(--ok)}
+.cal .cell.tight{border-color:#6b4d1f}.cal .cell.tight .left{color:var(--warn)}
+.cal .cell.out{border-color:#7a3a36;background:var(--err-l)}.cal .cell.out .left{color:var(--err)}
+.cal .cell.off{opacity:.45}.cal .cell.off .left{color:var(--text3)}
+.cal .cell.sel{outline:2px solid var(--gold)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--text2);margin-top:10px}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:5px}
+/* verify */
+.scanbox{border:2px dashed var(--line2);border-radius:18px;padding:22px;text-align:center;background:var(--bg2)}
+.scanbox .frame{width:150px;height:150px;margin:0 auto 12px;border:3px solid var(--brand);border-radius:16px;display:grid;place-items:center;font-size:44px;background:#0e120e}
+.codeinput{display:flex;gap:8px;flex-wrap:wrap}
+.codeinput input{flex:1;min-width:180px;background:var(--bg2);border:1px solid var(--line2);border-radius:11px;padding:10px 14px;min-height:48px;font-size:16px;letter-spacing:.08em}
+.result{border-radius:var(--r);padding:16px;border:1px solid var(--line)}
+.result.ok{background:var(--ok-l);border-color:#2f5c3d}
+.result.err{background:var(--err-l);border-color:#7a3a36}
+.result.warn{background:var(--warn-l);border-color:#6b4d1f}
+.switch{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14px;cursor:pointer;padding:8px 0}
+.switch input{width:20px;height:20px;accent-color:var(--brand-d)}
+/* modal / toast */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.62);display:none;place-items:end center;z-index:80;padding:0}
+.overlay.open{display:grid}
+.sheet{background:var(--surface);width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:20px;border:1px solid var(--line2)}
+@media(min-width:640px){.overlay{place-items:center;padding:16px}.sheet{border-radius:20px}}
+.sheet h3{font-size:17px;margin-bottom:6px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:92px;z-index:100;background:#eef3ee;color:#17211a;padding:12px 18px;border-radius:12px;font-weight:700;font-size:14px;display:none;max-width:92vw;box-shadow:0 10px 30px rgba(0,0,0,.45);text-align:center}
+#toast.show{display:block}
+.progress{height:8px;background:var(--surface3);border-radius:99px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--brand);border-radius:99px}
+.bar-row{display:grid;grid-template-columns:86px 1fr 52px;gap:10px;align-items:center;font-size:13px;margin:7px 0}
+.stars{color:var(--gold);letter-spacing:2px;font-size:14px}
+textarea,input[type="text"],input[type="number"],select{background:var(--bg2);border:1px solid var(--line2);border-radius:11px;padding:10px 12px;min-height:44px}
+textarea{width:100%;min-height:88px;resize:vertical}
+.notice{display:flex;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.notice:last-child{border-bottom:0}
+.notice .ic{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;flex:none;font-size:17px}
+.skel{border-radius:var(--r);background:linear-gradient(100deg,var(--surface) 40%,var(--surface2) 50%,var(--surface) 60%);background-size:200% 100%;animation:sk 1.2s infinite;min-height:86px;border:1px solid var(--line)}
+@keyframes sk{to{background-position:-200% 0}}
+.empty{border:1.5px dashed var(--line2);border-radius:var(--r);padding:28px 16px;text-align:center;color:var(--text2)}
+.ai-tag{font-size:11px;font-weight:800;background:var(--info-l);color:var(--info);border:1px solid #2f5a53;border-radius:6px;padding:2px 7px;vertical-align:2px;margin-left:6px}
+.state-map{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px}
+.state-map .arr{color:var(--text3)}
+/* bottom tabs (mobile) */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:50;background:rgba(23,28,24,.98);border-top:1px solid var(--line);display:none;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+.tabbar button{flex:1;background:none;border:0;color:var(--text3);font-size:11.5px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;min-height:52px;border-radius:10px}
+.tabbar button .ic{font-size:21px}
+.tabbar button.on{color:#cfe8c2}
+@media(max-width:820px){
+  .shell{grid-template-columns:1fr;padding-bottom:110px}
+  .sidenav{display:none}
+  .tabbar{display:flex}
+  .top-actions .hide-m{display:none}
+  .steps{flex-wrap:wrap;overflow:visible;row-gap:6px}
+  .step{flex:1 1 30%}
+  .step .bar{display:none}
+  .grid>*{min-width:0}
+  .vhead .sp{margin-left:0}
+  .kpi .num{font-size:22px}
+}
+@media(max-width:400px){.g2,.g4{grid-template-columns:1fr}.g3{grid-template-columns:1fr}}
+.foot{max-width:1180px;margin:0 auto;padding:0 16px 30px;color:var(--text3);font-size:12.5px}
+.divider{height:1px;background:var(--line);margin:14px 0}
+.flex{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.mt{margin-top:12px}.mb{margin-bottom:12px}
+.num-big{font-size:30px;font-weight:800}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="avatar" aria-hidden="true">竹</div>
+    <div class="shop">
+      <h1>竹里馆 · 山野厨房</h1>
+      <div class="sub">商家编号 B-0032 · 莫干山 · 主营餐饮 / 围炉 / 下午茶</div>
+    </div>
+    <span class="pill"><span class="dot"></span>营业中</span>
+    <span class="pill gold">★ 4.9 · 326 条评价</span>
+    <span class="pill info">履约质量分 92 · 优质</span>
+    <div class="top-actions">
+      <button class="iconbtn hide-m" onclick="go('ai')" aria-label="AI 运营参谋" title="AI 运营参谋">✦</button>
+      <button class="iconbtn" onclick="go('notices')" aria-label="通知中心">🔔<span class="badge" id="noticeBadge">3</span></button>
+      <button class="iconbtn hide-m" onclick="go('mine')" aria-label="我的">⚙</button>
+    </div>
+  </div>
+</header>
+
+<div class="loopwrap">
+  <section class="loop" aria-label="商家端业务闭环">
+    <h2>今日经营闭环 · 看数据 → 管资源 → 参与套餐 → 预约与核销 → 结算 → 口碑</h2>
+    <div class="steps" id="loopSteps">
+      <div class="step done"><button onclick="go('packages')"><span class="n">✓</span>平台组货邀约</button><span class="bar"></span></div>
+      <div class="step done"><button onclick="go('packages')"><span class="n">✓</span>M3 确认参与</button><span class="bar"></span></div>
+      <div class="step done"><button onclick="go('resources')"><span class="n">✓</span>M2 入共享池</button><span class="bar"></span></div>
+      <div class="step now"><button onclick="go('bookings')"><span class="n">4</span>预约待确认 <b id="loopBookN">3 单</b></button><span class="bar"></span></div>
+      <div class="step"><button onclick="go('verify')"><span class="n">5</span>现场核销</button><span class="bar"></span></div>
+      <div class="step"><button onclick="go('orders')"><span class="n">6</span>T+7 结算</button><span class="bar"></span></div>
+      <div class="step"><button onclick="go('reviews')"><span class="n">7</span>评价回复</button></div>
+    </div>
+  </section>
+</div>
+
+<div class="shell">
+  <nav class="sidenav" aria-label="商家端导航">
+    <button data-nav="dashboard" class="on" onclick="go('dashboard')">▦ 经营看板 <span class="pill warn" style="margin-left:auto">3 待办</span></button>
+    <button data-nav="resources" onclick="go('resources')">▤ 资源项 · 共享池</button>
+    <button data-nav="packages" onclick="go('packages')">▣ 参与套餐</button>
+    <button data-nav="bookings" onclick="go('bookings')">◷ 预约管理 <span class="pill warn" style="margin-left:auto" id="navBookN">3</span></button>
+    <div class="sep"></div><div class="cap">现场履约</div>
+    <button data-nav="verify" onclick="go('verify')">▩ 扫码核销台</button>
+    <button data-nav="orders" onclick="go('orders')">¥ 订单与结算</button>
+    <button data-nav="reviews" onclick="go('reviews')">★ 评价管理 <span class="pill err" style="margin-left:auto">1 差评</span></button>
+    <div class="sep"></div><div class="cap">辅助</div>
+    <button data-nav="ai" onclick="go('ai')">✦ AI 运营参谋 <span class="ai-tag">二期</span></button>
+    <button data-nav="notices" onclick="go('notices')">🔔 通知中心</button>
+    <button data-nav="mine" onclick="go('mine')">◉ 我的 · 店铺设置</button>
+  </nav>
+
+  <main id="main">
+
+<!-- ============ M1 经营看板 ============ -->
+<section class="view on" id="v-dashboard">
+  <div class="vhead"><div><h2>经营看板</h2><p class="desc">周六 · 11月14日 · 截至 19:42，你已接待 18 位客人、完成 12 笔核销，较昨日同时段 +23%。先处理待办，再看趋势。</p></div>
+  <div class="sp"><button class="btn sm" onclick="go('ai')">✦ 本周经营周报</button><button class="btn sm primary" onclick="go('verify')">去核销台</button></div></div>
+
+  <div class="grid g4 mb">
+    <div class="card kpi"><div class="label">今日核销收入（按供货价快照）</div><div class="num mono">¥3,840</div><div class="delta up">▲ +23% vs 昨日同时段</div></div>
+    <div class="card kpi"><div class="label">今日核销单数</div><div class="num mono"><span id="kpiVerify">12</span> 单</div><div class="delta up">▲ +3 单 vs 昨日</div></div>
+    <div class="card kpi"><div class="label">待确认预约</div><div class="num mono"><span id="kpiBook">3</span> 单</div><div class="delta" style="color:var(--warn)">其中 1 单 11:30 超时预警</div></div>
+    <div class="card kpi"><div class="label">待结算余额 · T+7</div><div class="num mono">¥18,420</div><div class="delta">最近一笔 11-11 核销 ¥2,460 · 11-18 到账（T+7）</div></div>
+  </div>
+
+  <div class="grid g2 mb">
+    <div class="card">
+      <h3>需要你处理 <span class="pill err">3</span></h3>
+      <div class="list">
+        <div class="rowitem" style="background:var(--surface2)"><div class="grow"><b>库存预警 · 2 项低于安全库存</b><p class="small">星空围炉晚宴 11-15 共享池仅剩 1 组 · 山野午餐 11-16 仅剩 2 组。共享池是唯一硬约束，售罄后引用它的套餐同时下架。</p></div><button class="btn sm" onclick="go('resources')">去补库存</button></div>
+        <div class="rowitem" style="background:var(--surface2)"><div class="grow"><b>新增 3 星评价 · 待回复</b><p class="small">周先生 · 12 分钟前 ·「投影需要提前测试」— 差评长时间不回复会影响店铺评分与入池曝光权重。</p></div><button class="btn sm" onclick="go('reviews')">立即回复</button></div>
+        <div class="rowitem" style="background:var(--surface2)"><div class="grow"><b>1 单预约即将超时未确认</b><p class="small">11-14 19:00 星空围炉晚宴 · 李明一家 · 忌口海鲜、需靠窗。超时未确认将由平台管家介入。</p></div><button class="btn sm primary" onclick="go('bookings')">去确认</button></div>
+      </div>
+      <div class="divider"></div>
+      <h3>7 日核销趋势</h3>
+      <svg viewBox="0 0 560 150" width="100%" role="img" aria-label="近7日核销单数趋势，周六最高18单" style="display:block">
+        <line x1="36" y1="120" x2="540" y2="120" stroke="#334036"/><line x1="36" y1="80" x2="540" y2="80" stroke="#2a332c"/><line x1="36" y1="40" x2="540" y2="40" stroke="#2a332c"/>
+        <text x="4" y="124" fill="#8a9a8d" font-size="11">0</text><text x="4" y="84" fill="#8a9a8d" font-size="11">10</text><text x="0" y="44" fill="#8a9a8d" font-size="11">20单</text>
+        <polyline points="60,92 130,78 200,88 270,58 340,66 410,38 480,26" fill="none" stroke="#7fb069" stroke-width="3" stroke-linejoin="round"/>
+        <g fill="#7fb069"><circle cx="60" cy="92" r="4"/><circle cx="130" cy="78" r="4"/><circle cx="200" cy="88" r="4"/><circle cx="270" cy="58" r="4"/><circle cx="340" cy="66" r="4"/><circle cx="410" cy="38" r="4"/><circle cx="480" cy="26" r="5"/></g>
+        <g fill="#8a9a8d" font-size="11" text-anchor="middle"><text x="60" y="140">周日</text><text x="130" y="140">周一</text><text x="200" y="140">周二</text><text x="270" y="140">周三</text><text x="340" y="140">周四</text><text x="410" y="140">周五</text><text x="480" y="140">今日</text></g>
+        <text x="480" y="14" fill="#eef3ee" font-size="12" text-anchor="middle" font-weight="700">18 单</text>
+      </svg>
+      <p class="small">核销率（近30天）<b style="color:var(--text)"> 86%</b> · 行业均值 72% · 高于 91% 的同类型商家。本月累计核销收入 ¥28.6 万，环比 +18%。</p>
+    </div>
+
+    <div>
+      <div class="card mb">
+        <h3>即将接待 · 今日</h3>
+        <div class="list">
+          <div class="flex" style="justify-content:space-between"><span><b>19:00 星空围炉晚宴</b> · 李明一家 2大1小</span><span class="pill warn">待确认</span></div>
+          <div class="flex" style="justify-content:space-between"><span><b>19:30 竹林下午茶</b> · 王芳 2人</span><span class="pill ok">已确认</span></div>
+          <div class="flex" style="justify-content:space-between"><span><b>20:00 围炉特别场</b> · 周先生 4人（团建）</span><span class="pill warn">待确认</span></div>
+        </div>
+        <button class="btn mt" style="width:100%" onclick="go('bookings')">查看全部预约 →</button>
+      </div>
+      <div class="card mb" style="border-color:#2f5a53">
+        <h3>AI 参谋 · 今日建议 <span class="ai-tag">二期</span></h3>
+        <p><b>围炉晚宴加购率 45%，是本周最大增长点。</b></p>
+        <p class="small" style="margin-top:4px">建议：把 11-15 围炉场共享池从 4 组补到 6 组，并提前 1 天给已预约用户发忌口确认。预计多接 2 组 ≈ +¥920 供货收入。数据依据：近 14 天同场次售罄 5 次。</p>
+        <div class="flex mt"><button class="btn sm primary" onclick="go('resources');toast('已定位到星空围炉晚宴的共享池日历')">采纳 · 去补库存</button><button class="btn sm ghost" onclick="go('ai')">看完整周报</button></div>
+      </div>
+      <div class="card">
+        <h3>你参与的套餐（6 个）· 本周贡献</h3>
+        <div class="bar-row"><span>莫干山云端两日</span><div class="progress"><i style="width:82%"></i></div><b class="mono">¥3.4万</b></div>
+        <div class="bar-row"><span>安吉竹海亲子三日</span><div class="progress"><i style="width:56%"></i></div><b class="mono">¥2.3万</b></div>
+        <div class="bar-row"><span>团建包场一日</span><div class="progress"><i style="width:38%"></i></div><b class="mono">¥1.6万</b></div>
+        <button class="btn mt" style="width:100%" onclick="go('packages')">管理参与套餐 →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ M2 资源项 + 共享池 ============ -->
+<section class="view" id="v-resources">
+  <div class="vhead"><div><h2>资源项管理 · 共享池库存</h2><p class="desc">你维护的是 <b>InventoryPool（资源项 × 日期）真实可售库存</b>——下单统一扣共享池，不扣套餐配额。改供货价不影响已支付订单：支付成功瞬间已写 PriceSnapshot 锁价。</p></div>
+  <div class="sp"><button class="btn sm" onclick="toast('已打开批量调价（演示）：仅影响之后新支付的订单')">批量调价</button><button class="btn sm primary" onclick="toast('新建资源项需提交资质审核，审核中 1 项：竹林茶道体验')">＋ 新建资源项</button></div></div>
+
+  <div class="chips mb" role="tablist" aria-label="资源分类">
+    <button class="chip on" onclick="filterRes(this,'all')">全部 8</button>
+    <button class="chip" onclick="filterRes(this,'餐饮')">餐饮 3</button>
+    <button class="chip" onclick="filterRes(this,'玩乐')">玩乐 2</button>
+    <button class="chip" onclick="filterRes(this,'服务')">服务 2</button>
+    <button class="chip" onclick="filterRes(this,'住宿')">住宿 1</button>
+    <button class="chip" onclick="filterRes(this,'warn')">⚠ 库存预警 2</button>
+  </div>
+  <div id="resLoading" style="display:none" class="grid g2 mb"><div class="skel"></div><div class="skel"></div></div>
+  <div class="list mb" id="resList"></div>
+  <div class="empty" id="resEmpty" style="display:none">该分类下暂无资源项。<br><button class="btn sm mt" onclick="document.querySelector('#resList').previousElementSibling.querySelector('.chip').click()">查看全部资源</button></div>
+
+  <div class="grid g2">
+    <div class="card">
+      <h3>共享池日历 · <span id="calTitle">山野午餐 · 八道时令</span> · 2026年11月</h3>
+      <p class="small mb">四色只反映共享池当日余量。C 端详情页「仅剩 N 组」取这里的余量，不取套餐配额。点日期可调整当日入池量。</p>
+      <div class="cal" id="poolCal" role="grid" aria-label="共享池库存日历"></div>
+      <div class="legend"><span><i style="background:#4ade80"></i>充足 ≥4</span><span><i style="background:#f0b35e"></i>紧张 1–3</span><span><i style="background:#f28b82"></i>售罄 0</span><span><i style="background:#5b6b5e"></i>不可用</span></div>
+      <div class="flex mt"><span class="small" id="calSelInfo">已选 11-15（周六）· 余量 2 组</span><button class="btn sm" onclick="adjustPool(-1)">−1 组</button><button class="btn sm primary" onclick="adjustPool(1)">＋1 组入池</button></div>
+      <p class="small mt">不可用日期：主厨外出交流 11-18 至 11-20 · 厨房设备维护 11-28。可在资源详情中增删。</p>
+    </div>
+    <div>
+      <div class="card mb">
+        <h3>「参与的套餐」= 软配额引用，不是可售库存</h3>
+        <p class="small mb">软配额（PackageQuota）只用于曝光排序与预警，<b style="color:var(--text)">不参与扣减、不阻断售卖</b>。示例：11-18 山野午餐共享池 6 组，三套餐建议预留 3 / 2 / 2 = 7 组，合计超池 1 组 → 平台 A12 仅提示「建议调整曝光」；卖满 6 单后三个套餐同时售罄。</p>
+        <table><thead><tr><th>套餐</th><th>软配额</th><th>本周预订</th></tr></thead><tbody>
+        <tr><td>莫干山云端两日（山林）</td><td><span class="pill info">预留 3 组</span></td><td class="mono">8 次 · 累计 42 单</td></tr>
+        <tr><td>安吉竹海亲子三日（山林）</td><td><span class="pill info">预留 2 组</span></td><td class="mono">4 次 · 累计 18 单</td></tr>
+        <tr><td>团建包场一日（企业）</td><td><span class="pill info">预留 2 组</span></td><td class="mono">1 次 · 累计 8 单</td></tr>
+        <tr><td colspan="3"><span class="pill warn">Σ软配额 7 &gt; 池容量 6 · 仅告警，不阻断下单</span></td></tr>
+        </tbody></table>
+      </div>
+      <div class="card">
+        <h3>履约规则 · 山野午餐（示例）</h3>
+        <dl class="kv">
+          <dt>供货价（结算给平台）</dt><dd class="mono">¥280 / 2人 · 平台对外售 ¥320 · 儿童价 ¥180</dd>
+          <dt>预约要求</dt><dd>提前 4 小时 · 忌口需提前 24h 告知</dd>
+          <dt>取消政策</dt><dd>提前 2 小时免费取消 · 2 小时内收取 30%</dd>
+          <dt>结算周期</dt><dd>T+7 自动到账 · 每周一结算上周</dd>
+          <dt>可用时段</dt><dd>午市 11:30–14:00（≤6桌）· 晚市 17:30–21:00（≤8桌）· 围炉特别场 19:00–22:00 ¥460</dd>
+          <dt>资质证照</dt><dd><span class="pill ok">全部有效</span> 食品经营许可证至 2027-06</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ M3 参与套餐 ============ -->
+<section class="view" id="v-packages">
+  <div class="vhead"><div><h2>我参与的套餐</h2><p class="desc">套餐由平台运营组货，你提供其中的资源项。主题由平台统一指定、商家只读；你可以申请调价、暂停参与，库存仍以你的共享池为准。</p></div>
+  <div class="sp"><span class="pill">参与总数 6 个 · 较上月 +2</span><span class="pill ok">本周贡献 ¥8.4 万 · +22%</span></div></div>
+
+  <div class="card mb" style="border-color:#6b4d1f;background:linear-gradient(180deg,var(--warn-l),var(--surface))">
+    <div class="flex" style="justify-content:space-between"><h3>📩 平台组货邀约 · 待处理 1</h3><span class="pill warn">11-20 前回复</span></div>
+    <p style="margin-top:6px"><b>「冬日围炉 · 莫干山暖冬两日」</b>（山林主题 · 平台运营 尹凯组货）邀你提供：星空围炉晚宴 ×1 + 竹林下午茶 ×1，拟售 ¥1,280 / 组，排期 12-05 至 02-28。</p>
+    <p class="small mt">先看下面的入池收益模拟与你的履约质量分，再决定是否参与。确认参与后，资源项即进入该套餐的软配额引用，真实售卖仍扣你的共享池。</p>
+    <div class="flex mt"><button class="btn primary" onclick="acceptInvite(this)">确认参与该套餐</button><button class="btn" onclick="toast('已回复平台：需协商周末场次容量，运营将在 1 个工作日内联系')">协商场次再定</button><button class="btn ghost" onclick="this.closest('.card').style.display='none';toast('已婉拒邀约，平台将另寻供给')">婉拒</button></div>
+  </div>
+
+  <div class="grid g2 mb">
+    <div class="card">
+      <h3>入池收益模拟器</h3>
+      <p class="small mb">平台要求交出库存控制权，就必须先回答收益问题。拖动入池量，实时对比「入池 vs 自售」。</p>
+      <label class="small" for="simN">星空围炉晚宴 · 每周入池量 <b id="simNVal" style="color:var(--text)">12 组</b></label>
+      <input type="range" id="simN" min="0" max="24" value="12" style="width:100%;accent-color:var(--brand-d);min-height:44px" oninput="runSim()">
+      <table class="mt"><tbody>
+        <tr><td>入池预计周收入（供货价 ¥460 × 售罄率 86%）</td><td class="mono" id="simIn" style="font-weight:800;color:var(--ok)">¥4,747</td></tr>
+        <tr><td>自售预计周收入（售价 ¥520 × 售罄率 54%）</td><td class="mono" id="simSelf">¥3,370</td></tr>
+        <tr><td>差额</td><td class="mono" id="simDiff" style="font-weight:800">+¥1,377 / 周</td></tr>
+      </tbody></table>
+      <p class="small mt">退出与补偿：淡季可提前 7 天申请退出共享池；若因平台侧原因造成到店无房，由平台先行赔付并重新安置，不占你的备货损失。</p>
+    </div>
+    <div class="card">
+      <h3>履约质量分 · 决定入池资格与曝光</h3>
+      <div class="flex"><span class="num-big mono">92</span><span class="pill ok">优质 · 优先曝光</span></div>
+      <div class="bar-row"><span>核销异常率</span><div class="progress"><i style="width:96%"></i></div><b>0.4%</b></div>
+      <div class="bar-row"><span>预约确认时效</span><div class="progress"><i style="width:88%"></i></div><b>26 分钟</b></div>
+      <div class="bar-row"><span>评价口碑（M6）</span><div class="progress"><i style="width:98%"></i></div><b>4.9 分</b></div>
+      <div class="bar-row"><span>备货纠纷</span><div class="progress"><i style="width:90%"></i></div><b>近90天 0 起</b></div>
+      <p class="small mt">核销异常率、备货纠纷与评价会联动平台商家审核与组货曝光权重——履约质量越稳，入池套餐越靠前。</p>
+    </div>
+  </div>
+
+  <div class="list" id="pkgList"></div>
+</section>
+
+<!-- ============ 预约管理台 ============ -->
+<section class="view" id="v-bookings">
+  <div class="vhead"><div><h2>预约管理</h2><p class="desc">2026年11月14日 · 用户在 C 端发起预约、你在这里确认；确认前自动做时段冲突检测。改期只换时段，不动订单与价格快照。</p></div>
+  <div class="sp"><span class="pill warn">待确认 <b id="bookPendN">3</b></span><span class="pill ok">本周已确认 5</span><span class="pill">已完成核销 2</span></div></div>
+  <div class="chips mb"><button class="chip on" onclick="filterBook(this,'待确认')">待确认</button><button class="chip" onclick="filterBook(this,'已确认')">已确认</button><button class="chip" onclick="filterBook(this,'全部')">全部</button></div>
+  <div class="list" id="bookList"></div>
+  <div class="empty" id="bookEmpty" style="display:none">这一类暂时没有预约。新的 C 端预约会实时出现在这里，并同步推送通知。</div>
+</section>
+
+<!-- ============ M4 核销台 ============ -->
+<section class="view" id="v-verify">
+  <div class="vhead"><div><h2>扫码核销台</h2><p class="desc">今日班次：已核销 <b id="shiftDone">18</b> / 预计 24 张 · 剩余 6 张待接待。核销强制校验商家归属（merchant_id），失败一律不消耗子券。</p></div>
+  <div class="sp"><label class="switch"><input type="checkbox" id="contToggle" checked> 连续核销（成功后不跳页，继续扫下一张）</label></div></div>
+
+  <div class="grid g2">
+    <div>
+      <div class="scanbox mb">
+        <div class="frame" aria-hidden="true">▩</div>
+        <p><b>对准用户二维码</b> · 自动识别约 0.3 秒 · 支持弱网</p>
+        <p class="small" style="margin:6px 0 14px">扫不出来时三步降级（不要反复重试，券不会被消耗）：① 让用户调高亮度重扫 ② 手输 8 位应急码 ③ 呼叫平台管家</p>
+        <div class="codeinput">
+          <input id="codeIn" type="text" inputmode="numeric" maxlength="8" placeholder="输入 8 位应急码，如 8842 0317" aria-label="8位应急码">
+          <button class="btn primary" onclick="verifyByCode()">输码核销</button>
+        </div>
+        <p class="small mt">演示应急码：<button class="btn sm ghost" onclick="fillCode('88420317')">88420317 成功券</button> · <button class="btn sm ghost" onclick="fillCode('66001142')">66001142 已冻结</button> · 其它任意 8 位将返回 NO_MATCH</p>
+      </div>
+      <div class="card">
+        <h3>演示 · 模拟扫到不同凭证（点一张即模拟扫码）</h3>
+        <div class="list">
+          <button class="btn" style="justify-content:flex-start" onclick="scanDemo('ok')">🎫 本店券 · 山野午餐 — 张明远（应成功）</button>
+          <button class="btn" style="justify-content:flex-start" onclick="scanDemo('mismatch')">🎫 他店券 · 出海海钓 — 老陈船队 B-0031（应拦截）</button>
+          <button class="btn" style="justify-content:flex-start" onclick="scanDemo('used')">🎫 已核销券 · 竹林下午茶（防重放）</button>
+          <button class="btn" style="justify-content:flex-start" onclick="scanDemo('expired')">🎫 已过期券 · 围炉特别场</button>
+          <button class="btn" style="justify-content:flex-start" onclick="scanDemo('frozen')">🎫 仲裁冻结券 · 竹林茶道（退款仲裁中）</button>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div id="verifyResult" class="result" style="background:var(--surface);margin-bottom:12px">
+        <h3>等待扫码</h3>
+        <p class="small" style="margin-top:4px">校验顺序：凭证状态 → 归属商家 merchant_id → 可用时段 → 防伪 token → 防重放。任一步失败都会给出明确的下一步，且<b style="color:var(--text)">不消耗子券</b>。</p>
+        <div class="divider"></div>
+        <p class="small">当前演示订单 <b style="color:var(--text)">YQ20261107001</b>（莫干山云端两日 · 张明远）状态流：</p>
+        <div class="state-map mt"><span class="pill" id="stPaid">PAID 待核销</span><span class="arr">→</span><span class="pill" id="stPart">PARTIAL_USED 部分已核销</span><span class="arr">→</span><span class="pill" id="stUsed">USED 已核销</span></div>
+        <p class="small mt">子券进度：<b id="subUsed" style="color:var(--text)">1 / 3</b> 已核销（山野午餐待本次核销 · 围炉晚宴、下午茶未用）</p>
+      </div>
+      <div class="card">
+        <h3>最近核销记录</h3>
+        <div id="verifyLog" class="list">
+          <div class="flex" style="justify-content:space-between"><span>✓ 山野午餐 · 周先生（团建）· 12:15</span><b class="mono">+¥280</b></div>
+          <div class="flex" style="justify-content:space-between"><span>✓ 竹林下午茶 · 王芳 · 15:20</span><b class="mono">+¥180</b></div>
+          <div class="flex" style="justify-content:space-between"><span style="color:var(--err)">✕ 拦截 1 次 · 凭证已核销（防重放）· 16:02</span><span class="pill err">未消耗</span></div>
+        </div>
+        <div class="divider"></div>
+        <p class="small">今日应结收入 <b class="mono" style="color:var(--text)" id="todayIncome">¥2,460</b> · T+7 结算 · 核销成功后即时计入 M5 待结算，用户侧同步收到核销通知。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ M5 订单与结算 ============ -->
+<section class="view" id="v-orders">
+  <div class="vhead"><div><h2>订单与结算</h2><p class="desc">结算只读支付成功时的 PriceSnapshot：商家事后改价不影响已支付订单，差额由平台承担。平台佣金只展示金额、不展示比例。</p></div>
+  <div class="sp"><button class="btn sm" onclick="toast('对账单已生成（演示）：2026年10月 · 口径：净 GMV（含退款冲减）')">⬇ 10月对账单</button><button class="btn sm gold" onclick="openWithdraw()">提现 ¥18,420</button></div></div>
+
+  <div class="grid g3 mb">
+    <div class="card kpi"><div class="label">可提现余额</div><div class="num mono">¥18,420.00</div><div class="delta">招商银行 · 尾号 6721（默认）</div></div>
+    <div class="card kpi"><div class="label">待结算 · 本周期（11-08 至 11-14）</div><div class="num mono" id="pendAmt">¥6,840</div><div class="delta">核销 24 单 · 预计 11-21（T+7）到账</div></div>
+    <div class="card kpi"><div class="label">本月累计已结算</div><div class="num mono">¥42,680</div><div class="delta up">▲ 环比 +18%</div></div>
+  </div>
+
+  <div class="card mb" style="border-color:#7a3a36">
+    <div class="flex" style="justify-content:space-between"><h3>退款扣减 · 须与全端同一算例</h3><span class="pill err">REFUNDING · 待结算扣减</span></div>
+    <p class="small mb">订单 YQ2026102800328（莫干山云端两日）经平台仲裁裁定部分退款。GMV 不回冲历史值，退款单列「退款冲减」，环比一律用净 GMV。</p>
+    <div class="tablewrap"><table><tbody>
+      <tr><td>订单实付（PriceSnapshot）</td><td class="mono" style="text-align:right"><b>¥1,940</b></td></tr>
+      <tr><td>已核销部分（已履约，不退）</td><td class="mono" style="text-align:right">¥740</td></tr>
+      <tr><td>退款扣除 = 已核销 ¥740 × 1.2（退改模板）</td><td class="mono" style="text-align:right">− ¥888</td></tr>
+      <tr><td><b>实际退给用户</b>（原路退回）</td><td class="mono" style="text-align:right"><b style="color:var(--ok)">¥1,052</b></td></tr>
+      <tr><td>平台佣金（已履约部分加价，不退）</td><td class="mono" style="text-align:right">¥148 不退</td></tr>
+      <tr><td>本店待结算扣减（五步事务第 3 步：裁定 → 冲减流水 → 本页扣减 → 原路退款 → C端通知）</td><td class="mono" style="text-align:right"><b style="color:var(--err)">− ¥888 对应流水已生成</b></td></tr>
+    </tbody></table></div>
+    <p class="small mt">你在 C 端通知、平台仲裁 A5、退款对账 A13、财务 A9 看到的都是同一组数：1,940 / 740 / 888 / 1,052 / 148。</p>
+  </div>
+
+  <div class="chips mb"><button class="chip on" onclick="filterOrd(this,'全部')">全部</button><button class="chip" onclick="filterOrd(this,'待结算')">待结算</button><button class="chip" onclick="filterOrd(this,'已结算')">已结算</button><button class="chip" onclick="filterOrd(this,'仲裁中')">仲裁中</button></div>
+  <div class="list mb" id="ordList"></div>
+  <div class="grid g2">
+    <div class="card"><h3>提现银行卡</h3>
+      <div class="flex" style="justify-content:space-between"><span>招商银行 · 储蓄卡 · 尾号 6721 · 张明远 <span class="pill ok">默认</span></span><button class="btn sm ghost" onclick="toast('银行卡管理（演示）')">编辑</button></div>
+      <div class="divider"></div>
+      <div class="flex" style="justify-content:space-between"><span>中国银行 · 对公账户 · 尾号 8842 · 杭州竹里馆餐饮有限公司</span><button class="btn sm ghost" onclick="toast('银行卡管理（演示）')">编辑</button></div>
+    </div>
+    <div class="card"><h3>月度对账单</h3>
+      <div class="flex" style="justify-content:space-between"><span>2026年9月 · ¥38,420 · 48 笔</span><button class="btn sm" onclick="toast('对账单下载（演示）· 口径：净 GMV（含退款冲减）')">⬇ 下载</button></div>
+      <div class="divider"></div>
+      <div class="flex" style="justify-content:space-between"><span>2026年8月 · ¥31,280 · 36 笔</span><button class="btn sm" onclick="toast('对账单下载（演示）· 口径：净 GMV（含退款冲减）')">⬇ 下载</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ M6 评价管理 ============ -->
+<section class="view" id="v-reviews">
+  <div class="vhead"><div><h2>评价管理</h2><p class="desc">评价联动履约质量分与入池曝光。差评先回复、再视事实申诉；申诉须基于客观证据，恶意申诉会影响店铺信用。</p></div>
+  <div class="sp"><span class="pill gold">★ 4.9 · 累计 326 条</span><span class="pill">回复率 96% · 平均 4.2h</span><button class="btn sm" onclick="toast('评价报表已导出（演示）')">⬇ 导出</button></div></div>
+  <div class="card mb">
+    <div class="bar-row"><span>5 星 92%</span><div class="progress"><i style="width:92%"></i></div><b class="mono">318</b></div>
+    <div class="bar-row"><span>4 星 6%</span><div class="progress"><i style="width:6%"></i></div><b class="mono">20</b></div>
+    <div class="bar-row"><span>3 星 1.5%</span><div class="progress"><i style="width:4%"></i></div><b class="mono">5</b></div>
+    <div class="bar-row"><span>1–2 星 0.5%</span><div class="progress"><i style="width:2%;background:var(--err)"></i></div><b class="mono">2</b></div>
+    <p class="small">高频好评关键词：食材新鲜 · 服务好 · 环境安静 · 适合亲子 ｜ 待改进：价格偏高 · 需预约 · 周末人多</p>
+  </div>
+  <div class="list" id="revList"></div>
+</section>
+
+<!-- ============ AI 参谋 ============ -->
+<section class="view" id="v-ai">
+  <div class="vhead"><div><h2>AI 运营参谋 <span class="ai-tag">二期能力 · 本页为融入示意</span></h2><p class="desc">数据驱动、建议可执行。每周一自动生成经营周报；所有建议都标注数据依据，采纳与否由你决定，AI 不自动改价、不自动回复评价。</p></div></div>
+  <div class="grid g4 mb">
+    <div class="card kpi"><div class="label">本周 GMV（净额口径）</div><div class="num mono">¥42,680</div><div class="delta up">▲ +18.6%</div></div>
+    <div class="card kpi"><div class="label">核销单数</div><div class="num mono">248</div><div class="delta up">▲ +12.3%</div></div>
+    <div class="card kpi"><div class="label">山野午餐库存使用率</div><div class="num mono">87%</div><div class="delta" style="color:var(--warn)">偏高 · 建议补货</div></div>
+    <div class="card kpi"><div class="label">平均评分</div><div class="num mono">4.9</div><div class="delta">行业均值 4.6</div></div>
+  </div>
+  <div class="grid g2">
+    <div class="list">
+      <div class="card"><h3>本周亮点</h3><p>山林主题套餐（莫干山 + 安吉）贡献 62% GMV，环比 +28%。星空围炉晚宴加购率达 45%，为本周最大增长点。</p><div class="flex mt"><button class="btn sm primary" onclick="go('resources')">去给围炉场补池</button></div></div>
+      <div class="card"><h3>需关注</h3><p>海洋主题相关套餐销量 −12%（东极岛船期调整所致，与你无关的供给波动）。你的山野午餐预计 3 天后耗尽，建议立即补池或调整供应量。</p><div class="flex mt"><button class="btn sm" onclick="go('resources')">查看库存预警</button></div></div>
+      <div class="card"><h3>机会推荐</h3><p>草原主题套餐搜索量 +35%，你当前未参与此类套餐。若冬季围炉产能有余，可申请参与平台「暖冬」组货，预估新增周收入 ¥2,000+。</p><div class="flex mt"><button class="btn sm" onclick="go('packages')">看组货邀约</button></div></div>
+    </div>
+    <div class="card">
+      <h3>主题分布（你的收入）</h3>
+      <div class="bar-row"><span>山林 62%</span><div class="progress"><i style="width:62%"></i></div><b class="mono">¥2.6万</b></div>
+      <div class="bar-row"><span>古镇 18%</span><div class="progress"><i style="width:18%"></i></div><b class="mono">¥0.8万</b></div>
+      <div class="bar-row"><span>海洋 12%</span><div class="progress"><i style="width:12%"></i></div><b class="mono">¥0.5万</b></div>
+      <div class="bar-row"><span>城市 8%</span><div class="progress"><i style="width:8%"></i></div><b class="mono">¥0.3万</b></div>
+      <div class="divider"></div>
+      <h3>评价智能摘要</h3>
+      <p class="small">差评自动生成回复草稿（在评价管理里确认后发送）。示例 — Y. Lin「价格有点贵」→ 草稿：「感谢反馈！套餐含 8 道菜 + 桂花酒，单点总价约 ¥520；如觉得量多，下次可点小份，我们已在考虑增加小份选项。」</p>
+      <button class="btn mt" onclick="go('reviews')">去评价管理确认草稿 →</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 通知中心（商家视角） ============ -->
+<section class="view" id="v-notices">
+  <div class="vhead"><div><h2>通知中心</h2><p class="desc">与 C 端、平台端同一通知中心，按商家视角过滤：差评、结算、资质、预约、仲裁结果。</p></div>
+  <div class="sp"><button class="btn sm" onclick="markAllRead()">全部标为已读</button></div></div>
+  <div class="card" id="noticeCard">
+    <div class="notice"><div class="ic" style="background:var(--err-l)">★</div><div class="grow" style="flex:1"><b>新增差评待回复</b> <span class="pill err">未读</span><p class="small">周先生 3 星 ·「投影需要提前测试」· 12 分钟前。长时间不回复将影响评分与曝光。</p></div><button class="btn sm" onclick="go('reviews')">去回复</button></div>
+    <div class="notice"><div class="ic" style="background:var(--ok-l)">¥</div><div class="grow" style="flex:1"><b>结算到账提醒</b> <span class="pill err">未读</span><p class="small">10-28 至 11-03 周期 ¥6,840 已于今日到账招商银行尾号 6721（T+7）。</p></div><button class="btn sm" onclick="go('orders')">看明细</button></div>
+    <div class="notice"><div class="ic" style="background:var(--warn-l)">⚠</div><div class="grow" style="flex:1"><b>资质到期提醒</b> <span class="pill err">未读</span><p class="small">食品经营许可证将于 2027-06 到期（尚远，此为年度预提醒）；健康证（王女士）2026-12-15 到期，请提前换证，过期将暂停接单。</p></div><button class="btn sm" onclick="go('mine')">去更新</button></div>
+    <div class="notice"><div class="ic" style="background:var(--info-l)">◷</div><div class="grow" style="flex:1"><b>新预约待确认 ×3</b><p class="small">含 11-14 19:00 星空围炉晚宴（李明一家，忌口海鲜）。</p></div><button class="btn sm" onclick="go('bookings')">去确认</button></div>
+    <div class="notice"><div class="ic" style="background:var(--surface3)">⚖</div><div class="grow" style="flex:1"><b>仲裁结果同步</b><p class="small">订单 YQ2026102800328 裁定部分退款：实退用户 ¥1,052，你的待结算扣减 ¥888 已在 M5 生成对应流水。</p></div><button class="btn sm" onclick="go('orders')">看扣减</button></div>
+  </div>
+  <div class="empty mt" id="noticeEmpty" style="display:none">通知已全部处理完。有新的差评、结算或资质提醒时会出现在这里。</div>
+</section>
+
+<!-- ============ 我的 ============ -->
+<section class="view" id="v-mine">
+  <div class="vhead"><div><h2>我的 · 店铺设置</h2><p class="desc">竹里馆 · 山野厨房（B-0032）· 入驻于 2024-03 · 品牌授权商家（云栖度假售卡企业清单内）。</p></div></div>
+  <div class="grid g2">
+    <div class="card"><h3>店铺状态</h3>
+      <div class="flex" style="justify-content:space-between"><span>营业状态</span><label class="switch"><input type="checkbox" checked onchange="toast(this.checked?'已恢复营业，新订单可正常进入':'已打烊：C 端将显示休息中，已支付订单仍可核销')"> 营业中</label></div>
+      <div class="divider"></div>
+      <dl class="kv"><dt>今日班次</dt><dd>09:00–22:00 · 操作员 店长王女士</dd><dt>结算周期</dt><dd>T+7 · 每周一结算上周</dd><dt>默认收款</dt><dd>招商银行 尾号 6721</dd><dt>主题归属</dt><dd>山林主题（平台指定 · 只读）</dd></dl>
+    </div>
+    <div class="card"><h3>资质与证照</h3>
+      <div class="flex" style="justify-content:space-between"><span>营业执照</span><span class="pill ok">有效</span></div><div class="divider"></div>
+      <div class="flex" style="justify-content:space-between"><span>食品经营许可证（至 2027-06）</span><span class="pill ok">有效</span></div><div class="divider"></div>
+      <div class="flex" style="justify-content:space-between"><span>健康证 · 王女士（2026-12-15 到期）</span><span class="pill warn">30 天内到期</span></div>
+      <button class="btn mt" onclick="toast('已打开证照更新（演示）：上传新证后平台 1 个工作日内审核')">更新证照</button>
+    </div>
+    <div class="card"><h3>三态演示（骨架 / 空 / 错误）</h3>
+      <p class="small mb">原型验收用：模拟资源列表的加载与异常状态，正式版由真实接口状态驱动。</p>
+      <div class="flex"><button class="btn sm" onclick="demoStates('skel')">骨架屏</button><button class="btn sm" onclick="demoStates('empty')">空状态</button><button class="btn sm" onclick="demoStates('err')">错误重试</button><button class="btn sm primary" onclick="demoStates('ok')">恢复正常</button></div>
+      <div id="stateDemo" class="mt"></div>
+    </div>
+    <div class="card"><h3>帮助与规则</h3>
+      <div class="list">
+        <button class="btn" style="justify-content:flex-start" onclick="go('resources')">共享池与软配额规则（M2 口径）</button>
+        <button class="btn" style="justify-content:flex-start" onclick="go('orders')">价格快照与退款扣减规则（M5 口径）</button>
+        <button class="btn" style="justify-content:flex-start" onclick="go('verify')">核销失败 rule_code 处理手册</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+  </main>
+</div>
+
+<p class="foot">数据口径：订单状态机 PAID 待核销 → PARTIAL_USED 部分已核销 → USED 已核销；ARBITRATING 在商家端显示「核销被拒：该券已冻结」，REFUNDING 显示「待结算扣减」。库存只认共享池硬约束，套餐软配额仅预警。结算、退款、佣金全部读支付成功时 PriceSnapshot。页面编号：M1 看板 · M2 资源 · M3 套餐 · 预约台 · M4 核销 · M5 结算 · M6 评价 · AI 参谋（二期）。</p>
+
+<nav class="tabbar" aria-label="底部导航">
+  <button data-nav="dashboard" class="on" onclick="go('dashboard')"><span class="ic">▦</span>看板</button>
+  <button data-nav="resources" onclick="go('resources')"><span class="ic">▤</span>资源</button>
+  <button data-nav="verify" onclick="go('verify')"><span class="ic">▩</span>核销</button>
+  <button data-nav="orders" onclick="go('orders')"><span class="ic">¥</span>结算</button>
+  <button data-nav="mine" onclick="go('mine')"><span class="ic">◉</span>我的</button>
+</nav>
+
+<!-- confirm modal -->
+<div class="overlay" id="overlay" role="dialog" aria-modal="true">
+  <div class="sheet">
+    <h3 id="mTitle">确认操作</h3>
+    <p class="small" id="mBody"></p>
+    <div class="card mt" style="background:var(--surface2)"><b style="font-size:13.5px">影响面</b><p class="small" id="mImpact" style="margin-top:2px"></p></div>
+    <p class="small mt" style="color:var(--warn)" id="mWarn">该操作提交后不可撤销，请核对后再确认。</p>
+    <div class="flex mt"><button class="btn" style="flex:1" onclick="closeModal()">取消</button><button class="btn primary" style="flex:1" id="mOk">确认</button></div>
+  </div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+var $=function(s){return document.querySelector(s)}, $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+function toast(msg){var t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show')},3200)}
+function go(id){
+  $$('.view').forEach(function(v){v.classList.toggle('on',v.id==='v-'+id)});
+  $$('[data-nav]').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-nav')===id)});
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(id==='resources'&&!window._resDone){demoStatesLoad()}
+}
+/* modal */
+var modalCb=null;
+function openModal(title,body,impact,okText,cb,warn){
+  $('#mTitle').textContent=title;$('#mBody').textContent=body;$('#mImpact').textContent=impact;
+  $('#mOk').textContent=okText||'确认';$('#mWarn').style.display=warn===false?'none':'block';
+  modalCb=cb;$('#overlay').classList.add('open');
+}
+function closeModal(){$('#overlay').classList.remove('open');modalCb=null}
+$('#mOk').addEventListener('click',function(){var cb=modalCb;closeModal();if(cb)cb()});
+$('#overlay').addEventListener('click',function(e){if(e.target===this)closeModal()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeModal()});
+
+/* ---------- M2 resources data ---------- */
+var RES=[
+ {n:'山野午餐 · 八道时令',cat:'餐饮',theme:'山林',supply:280,sell:320,served:142,rev:'¥39,760',warn:false,desc:'8 道菜 · 含 2大1小餐标 · 午市/晚市'},
+ {n:'星空围炉晚宴',cat:'餐饮',theme:'山林',supply:460,sell:520,served:96,rev:'¥44,160',warn:true,desc:'19:00–22:00 · 含炭火与自酿桂花酒 · 需提前1天预约'},
+ {n:'竹林下午茶',cat:'餐饮',theme:'山林',supply:180,sell:220,served:210,rev:'¥37,800',warn:false,desc:'手冲 + 本地糕点 · 14:00–17:00'},
+ {n:'竹林茶道体验',cat:'玩乐',theme:'山林',supply:180,sell:240,served:58,rev:'¥10,440',warn:false,desc:'审核中 1 项 · 茶艺师带练 · 90 分钟',audit:true},
+ {n:'溪流溯溪向导',cat:'玩乐',theme:'山林',supply:150,sell:199,served:77,rev:'¥11,550',warn:false,desc:'含装备与保险 · 4人成行'},
+ {n:'桂花酒酿造工坊',cat:'服务',theme:'山林',supply:120,sell:168,served:64,rev:'¥7,680',warn:false,desc:'手作体验 · 成品可带走 500ml'},
+ {n:'团建包场 · 会议室+投影',cat:'服务',theme:'企业',supply:680,sell:880,served:23,rev:'¥15,640',warn:false,desc:'22–60 人 · 含茶歇 · 投影已换通用 HDMI'},
+ {n:'云端山景大床房（合作民宿代管）',cat:'住宿',theme:'山林',supply:520,sell:680,served:88,rev:'¥45,760',warn:true,desc:'共享池 11-18 仅 6 间 · 三套餐软配额合计 7 间（仅告警）'}
+];
+function renderRes(list){
+  $('#resList').innerHTML=list.map(function(r){
+    return '<div class="rowitem"><div class="grow"><h3>'+r.n+(r.warn?' <span class="pill warn">库存预警</span>':'')+(r.audit?' <span class="pill info">审核中</span>':'')+'</h3>'+
+    '<p class="small">'+r.cat+' · '+r.theme+'主题 · '+r.desc+'</p>'+
+    '<p class="small">已服务 '+r.served+' 单 · 累计收入 '+r.rev+' · 供货价 <b class="mono" style="color:var(--text)">¥'+r.supply+'</b> · 平台售价 ¥'+r.sell+'</p></div>'+
+    '<div class="flex"><button class="btn sm" onclick="pickCal(\''+r.n+'\')">共享池日历</button><button class="btn sm" onclick="toast(\'已打开「'+r.n+'」编辑（演示）：改价仅影响之后新支付订单\')">编辑</button></div></div>'
+  }).join('');
+  $('#resEmpty').style.display=list.length?'none':'block';
+}
+function filterRes(btn,cat){
+  $$('#v-resources .chip').forEach(function(c){c.classList.remove('on')});btn.classList.add('on');
+  demoStatesLoad();
+  setTimeout(function(){
+    var list=cat==='all'?RES:cat==='warn'?RES.filter(function(r){return r.warn}):RES.filter(function(r){return r.cat===cat});
+    renderRes(list);
+  },260);
+}
+function demoStatesLoad(){var l=$('#resLoading');if(!l)return;l.style.display='grid';$('#resList').style.opacity='.35';setTimeout(function(){l.style.display='none';$('#resList').style.opacity='1'},260)}
+renderRes(RES);
+/* pool calendar */
+var poolDays=[2,4,5,3,6,2,4, 5,1,4,3,0,2,5, 4,3,2,6,4,-1,3, 5,2,4,1,3,5,2]; /* index0 = 11-01; -1 unavailable; selected idx */
+var selDay=14; /* 11-15 */
+function renderCal(){
+  var html=['日','一','二','三','四','五','六'].map(function(d){return '<div class="dow">周'+d+'</div>'}).join('');
+  /* Nov 2026: 11-01 is Sunday -> offset 0 with week starting Sunday labels above approx */
+  for(var i=0;i<28;i++){
+    var v=poolDays[i],cls=v<0?'off':v===0?'out':v<=3?'tight':'plenty';
+    var left=v<0?'不可用':v===0?'售罄':'剩 '+v+' 组';
+    html+='<button class="cell '+cls+(i===selDay?' sel':'')+'" onclick="selPool('+i+')" aria-label="11月'+(i+1)+'日 共享池'+left+'"><b>'+(i+1)+'</b><span class="left">'+left+'</span></button>';
+  }
+  $('#poolCal').innerHTML=html;
+  var v=poolDays[selDay];
+  $('#calSelInfo').textContent='已选 11-'+(selDay+1)+' · '+(v<0?'不可用日期':v===0?'已售罄':'余量 '+v+' 组');
+}
+function selPool(i){selDay=i;renderCal()}
+function pickCal(name){$('#calTitle').textContent=name;document.getElementById('poolCal').scrollIntoView({behavior:'smooth',block:'center'});toast('日历已切换到「'+name+'」的共享池')}
+function adjustPool(d){
+  var v=poolDays[selDay]; if(v<0){toast('该日为不可用日期，请先在资源详情中解除');return}
+  var nv=Math.max(0,Math.min(12,v+d)); poolDays[selDay]=nv; renderCal();
+  toast(d>0?'已入池 +1 组：11-'+(selDay+1)+' 余量 '+nv+' 组，C 端「仅剩 N 组」已同步':'已减少 1 组：11-'+(selDay+1)+' 余量 '+nv+' 组');
+}
+renderCal();
+
+/* ---------- M3 packages ---------- */
+var PKGS=[
+ {n:'莫干山云端两日',theme:'山林主题',hot:true,items:[['山野午餐 · 八道时令',280,320],['星空围炉晚宴',460,520],['竹林下午茶',180,220]],note:'平台通知：已列入「双11预热」主会场，10-25 起加投流量，建议提前锁定库存与接待能力。',rev:'本周已被预订 8 次 · 累计 42 单'},
+ {n:'安吉竹海亲子三日',theme:'山林主题',hot:true,items:[['山野午餐 · 八道时令',280,320],['桂花酒酿造工坊',120,168]],note:'亲子客群占比 71%，儿童餐确认由管家提前一天完成。',rev:'本周已被预订 4 次 · 累计 18 单'},
+ {n:'团建包场一日',theme:'企业主题',hot:false,items:[['团建包场 · 会议室+投影',680,880],['山野午餐 · 八道时令',280,320]],note:'对公结算与发票走平台财务通道，你只需按核销结算。',rev:'本周已被预订 1 次 · 累计 8 单'}
+];
+$('#pkgList').innerHTML=PKGS.map(function(p,i){
+  return '<div class="rowitem"><div class="grow"><h3>'+p.n+' <span class="pill info">'+p.theme+'</span> '+(p.hot?'<span class="pill warn">热销</span>':'')+'</h3>'+
+  '<p class="small">固定套餐 · 平台运营组货 · 你提供 '+p.items.length+' 项 · '+p.rev+'</p>'+
+  p.items.map(function(it){return '<p class="small">· '+it[0]+' — 供货价 <b class="mono" style="color:var(--text)">¥'+it[1]+'</b> · 平台售 ¥'+it[2]+'</p>'}).join('')+
+  '<p class="small" style="margin-top:4px">运营备注：'+p.note+'</p></div>'+
+  '<div class="flex"><button class="btn sm" onclick="toast(\'调价申请已提交（演示）：平台审核后仅影响新支付订单\')">申请调价</button><button class="btn sm" id="pkgPause'+i+'" onclick="pausePkg(this)">暂停参与</button></div></div>'
+}).join('')+'<p class="small">另参与：江南古镇夜游联票、呼伦贝尔草原四日、长白山雪域三日（供货明细在完整版套餐列表中）。主题色与主题归属由平台统一指定，商家只读。</p>';
+function pausePkg(btn){
+  openModal('暂停参与该套餐？','暂停后，该套餐中你的资源项将停止接新单；已支付未核销订单不受影响，仍须正常履约。','影响：新订单立即停止 · 存量订单照常核销结算 · 共享池中为该套餐预留的软配额同步释放（软配额不影响真实库存）。','确认暂停',function(){btn.textContent='已暂停';btn.disabled=true;toast('已暂停参与，可在套餐详情中随时恢复')});
+}
+function acceptInvite(btn){
+  openModal('确认参与「冬日围炉 · 莫干山暖冬两日」？','确认后星空围炉晚宴与竹林下午茶将进入该套餐的软配额引用（预留量由平台建议、你可协商），真实售卖扣你的共享池。','影响：12-05 至 02-28 排期 · 拟售 ¥1,280/组 · 你的两项供货合计 ¥640/组 · 履约质量分继续计入曝光权重。','确认参与',function(){btn.textContent='✓ 已确认参与';btn.disabled=true;toast('已确认参与，平台运营将为你配置软配额与排期')},false);
+}
+function runSim(){
+  var n=+$('#simN').value;$('#simNVal').textContent=n+' 组';
+  var inc=Math.round(n*460*0.86), self=Math.round(n*520*0.54);
+  $('#simIn').textContent='¥'+inc.toLocaleString();$('#simSelf').textContent='¥'+self.toLocaleString();
+  var d=inc-self;$('#simDiff').textContent=(d>=0?'+':'−')+'¥'+Math.abs(d).toLocaleString()+' / 周';$('#simDiff').style.color=d>=0?'var(--ok)':'var(--err)';
+}
+runSim();
+
+/* ---------- bookings ---------- */
+var BOOKS=[
+ {id:'DD20261107001',item:'星空围炉晚宴',who:'李明、李小雨（6岁）',when:'11-14（周六）· 19:00–21:00',amt:'套餐 ¥1,680',note:'留言：孩子忌口海鲜，需要靠窗',age:'提交 12 分钟前',status:'待确认',warn:'超时预警 11:30',conflict:'时段冲突检测：该时段已有 1 组预约，容量 4 组，剩余 2 组 — 可确认'},
+ {id:'DD20261107002',item:'山野午餐',who:'张伟、王芳 · 成人 2 人',when:'11-15（周日）· 12:00–14:00',amt:'套餐 ¥1,680',note:'无特殊留言',age:'提交 1 小时前',status:'待确认',warn:'',conflict:'时段冲突检测：该时段余量充足 — 可确认'},
+ {id:'DD20261107003',item:'围炉特别场',who:'周先生 · 成人 4 人',when:'11-16（周一）· 18:00–21:00',amt:'加购 ¥460',note:'团建，需提前测试投影',age:'提交 3 小时前',status:'待确认',warn:'即将超时',conflict:'时段冲突检测：该时段已有 2 组预约，容量 4 组，剩余 2 组 — 可确认'},
+ {id:'DD20261106008',item:'山野午餐',who:'陈悦、Y. Lin',when:'11-15（周日）· 12:00–14:00',amt:'套餐 ¥1,680',note:'明天到场核销',age:'昨日确认',status:'已确认',warn:'',conflict:''}
+];
+var bookFilter='待确认';
+function renderBooks(){
+  var list=BOOKS.filter(function(b){return bookFilter==='全部'||b.status===bookFilter});
+  $('#bookList').innerHTML=list.map(function(b){
+    var idx=BOOKS.indexOf(b);
+    return '<div class="rowitem"><div class="grow"><h3>'+b.item+' <span class="pill '+(b.status==='待确认'?'warn':'ok')+'">'+b.status+'</span>'+(b.warn?' <span class="pill err">'+b.warn+'</span>':'')+'</h3>'+
+    '<p class="small">👤 '+b.who+' · 🗓 '+b.when+' · 订单 '+b.id+' · '+b.amt+'</p><p class="small">'+b.note+' · '+b.age+'</p>'+
+    (b.status==='待确认'?'<p class="small" style="color:var(--info)">'+b.conflict+'</p>':'')+'</div>'+
+    (b.status==='待确认'?'<div class="flex"><button class="btn sm primary" onclick="bookAct('+idx+',\'confirm\')">✓ 确认</button><button class="btn sm" onclick="bookAct('+idx+',\'resched\')">改期</button><button class="btn sm danger" onclick="bookAct('+idx+',\'reject\')">拒绝</button></div>':'<span class="small">到场后在核销台扫码核销</span>')+'</div>'
+  }).join('');
+  $('#bookEmpty').style.display=list.length?'none':'block';
+  var pend=BOOKS.filter(function(b){return b.status==='待确认'}).length;
+  $('#bookPendN').textContent=pend;$('#kpiBook').textContent=pend;$('#navBookN').textContent=pend;$('#loopBookN').textContent=pend+' 单';
+}
+function filterBook(btn,f){$$('#v-bookings .chip').forEach(function(c){c.classList.remove('on')});btn.classList.add('on');bookFilter=f;renderBooks()}
+function bookAct(i,act){
+  var b=BOOKS[i];
+  if(act==='confirm'){b.status='已确认';b.warn='';renderBooks();toast('已确认预约：'+b.item+' · '+b.when+'，用户已收到确认通知')}
+  if(act==='resched'){openModal('为这单改期？','将向用户提出新时段：11-15（周日）19:00–21:00 星空围炉场（余量充足）。用户同意后生效，订单与价格快照不变。','影响：原时段名额释放 · 新时段占用共享池对应日期余量 · 不产生差价。','提出改期',function(){b.status='已确认';b.when='11-15（周日）· 19:00–21:00（改期待用户确认）';b.warn='';renderBooks();toast('改期方案已发给用户，等待对方确认')},false)}
+  if(act==='reject'){openModal('拒绝这单预约？','拒绝后名额立即释放回共享池，用户将收到拒绝通知与改期/退款入口。频繁拒绝会影响预约确认时效分。','影响：订单 '+b.id+' 该子项预约取消 · 名额释放 · 计入履约质量统计。','确认拒绝',function(){BOOKS.splice(i,1);renderBooks();toast('已拒绝并释放名额，用户已收到通知')})}
+}
+renderBooks();
+
+/* ---------- M4 verify ---------- */
+var subTotal=3, subUsed=1, todayIncome=2460, shiftDone=18, verifyToday=12;
+function setOrderState(){
+  $('#stPaid').className='pill '+(subUsed===0?'gold':'');$('#stPaid').textContent='PAID 待核销';
+  $('#stPart').className='pill '+(subUsed>0&&subUsed<subTotal?'gold':'');$('#stPart').textContent='PARTIAL_USED 部分已核销';
+  $('#stUsed').className='pill '+(subUsed>=subTotal?'ok':'');$('#stUsed').textContent='USED 已核销';
+  $('#subUsed').textContent=subUsed+' / '+subTotal;
+}
+setOrderState();
+function vResult(kind,title,body,next){
+  var el=$('#verifyResult');el.className='result '+kind;
+  el.innerHTML='<h3>'+title+'</h3><p style="margin-top:4px">'+body+'</p>'+(next?'<p class="small" style="margin-top:6px"><b style="color:var(--text)">下一步：</b>'+next+'</p>':'')+
+  '<div class="divider"></div><p class="small">演示订单 YQ20261107001 子券进度：<b style="color:var(--text)">'+subUsed+' / '+subTotal+'</b> 已核销 · 状态 '+(subUsed>=subTotal?'USED 已核销':subUsed>0?'PARTIAL_USED 部分已核销':'PAID 待核销')+'</p>';
+}
+function addLog(html){var l=$('#verifyLog');var d=document.createElement('div');d.className='flex';d.style.justifyContent='space-between';d.innerHTML=html;l.insertBefore(d,l.firstChild)}
+function doSuccess(){
+  if(subUsed>=subTotal){vResult('warn','⚠ ALREADY_USED · 该订单子券已全部核销','演示订单的 3 张子券已全部变为 USED，重复核销被防重放拦截。','让用户出示其它未用子券；如对记录有异议，在核销记录里查看原核销时间与操作员。');return}
+  subUsed++;shiftDone++;verifyToday++;todayIncome+=280;
+  $('#shiftDone').textContent=shiftDone;$('#todayIncome').textContent='¥'+todayIncome.toLocaleString();$('#kpiVerify').textContent=verifyToday;
+  setOrderState();
+  addLog('<span>✓ 山野午餐 · 张明远 · 刚刚</span><b class="mono">+¥280</b>');
+  vResult('ok','✓ 核销成功 · 子券已变为 USED','山野午餐 · 张明远 · 供货价快照 ¥280 已计入今日应结（T+7）。用户侧即时收到核销通知，订单状态已更新。',$('#contToggle').checked?'连续核销已开启 — 直接扫下一张，不用回本页操作。':'已关闭连续核销，可在下方查看记录或回看板。');
+  toast('核销成功 +¥280 · 子券 '+subUsed+'/3');
+}
+function scanDemo(kind){
+  if(kind==='ok'){doSuccess();return}
+  if(kind==='mismatch'){vResult('err','✕ MERCHANT_MISMATCH · 凭证不属于你的商家','归属商家：老陈船队（B-0031）· 你当前登录：竹里馆 B-0032。凭证类型：出海海钓 4 小时。子券未消耗。','请用户联系对应商家核销；若用户走错店，可请其在 C 端订单页出示 8 位应急码给对应商家，或点下方呼叫平台管家协助改派。');addLog('<span style="color:var(--err)">✕ 拦截 · MERCHANT_MISMATCH · 刚刚</span><span class="pill err">未消耗</span>');return}
+  if(kind==='used'){vResult('warn','⚠ ALREADY_USED · 凭证已核销','该子券 3 分钟前已由你核销（防重放拦截），重复扫码不会二次计费、不会二次结算。子券未重复消耗。','在核销记录中查看原记录；若用户坚称未消费，呼叫平台管家调取核销时定位与时间。');return}
+  if(kind==='expired'){vResult('err','✕ EXPIRED · 凭证已过期','已过有效期（围炉特别场 · 有效期至 11-10）。子券未消耗。','引导用户在 C 端申请退款或改期；你无需、也无法在本台强制核销过期券。');return}
+  if(kind==='frozen'){vResult('err','✕ FROZEN · 核销被拒：该券已冻结','用户已申请退款、订单处于 ARBITRATING 仲裁中，子券被冻结，到店也无法核销。子券未消耗。','请用户等待平台裁定；裁定结果会同步到你的 M5（REFUNDING 待结算扣减）与通知中心。');return}
+}
+function fillCode(c){$('#codeIn').value=c}
+function verifyByCode(){
+  var c=($('#codeIn').value||'').replace(/\s/g,'');
+  if(c.length!==8){vResult('warn','⚠ 应急码位数不对','应急码为 8 位数字，你输入了 '+c.length+' 位。子券未消耗。','请用户在 C 端订单详情里重新出示应急码，注意区分 0 与 O。');return}
+  if(c==='88420317'){doSuccess();return}
+  if(c==='66001142'){scanDemo('frozen');return}
+  vResult('err','✕ NO_MATCH · 未找到该凭证','该应急码在平台凭证库中无匹配记录（可能输错或凭证已作废）。子券未消耗。','先让用户调高亮度重扫二维码；仍失败则手输复核一次；再不行呼叫平台管家，不要反复重试。');
+}
+
+/* ---------- M5 orders ---------- */
+var ORDS=[
+ {n:'山野午餐 · 张明远',st:'待结算',no:'YQ2026111400089',meta:'核销 12:34 · 快照供货价 ¥280 · 平台对外 ¥320 · 平台佣金 ¥40 · 券成本 ¥0（本单无券）',amt:'+¥280',when:'11-21 到账'},
+ {n:'星空围炉晚宴 · 李思',st:'待结算',no:'YQ2026111400076',meta:'核销 19:42 · 快照供货价 ¥460 · 券成本：单项券 ¥30 由本店承担（scope=ITEM · bearer=MERCHANT）',amt:'+¥460',when:'11-21 到账'},
+ {n:'山野午餐 · 周先生（团建 22 人）',st:'待结算',no:'YQ2026110900032',meta:'核销 12:15 · 供货价 ¥280 × 22 · 快照锁定于支付成功时',amt:'+¥6,160',when:'11-16 到账'},
+ {n:'竹林茶道体验 · 陈磊',st:'仲裁中',no:'YQ2026111000041',meta:'用户申请退款 · 等待平台裁定 · 裁定将读支付快照并生成冲减流水',amt:'¥180 待裁定',when:'—'},
+ {n:'退款冲减 · 订单 YQ2026102800328',st:'待结算',no:'RF2026111200017',meta:'仲裁裁定部分退款 · 扣除 ¥888（已核销 ¥740 × 1.2）· 实退用户 ¥1,052 · 佣金 ¥148 不退',amt:'−¥888',when:'本周期扣减'},
+ {n:'星空围炉晚宴 · Y. Lin',st:'已结算',no:'YQ2026110800018',meta:'已到账至招商银行尾号 6721',amt:'¥460 已到账',when:'11-15'}
+];
+function renderOrds(f){
+  var list=ORDS.filter(function(o){return !f||f==='全部'||o.st===f});
+  $('#ordList').innerHTML=list.length?list.map(function(o){
+    return '<div class="rowitem"><div class="grow"><h3>'+o.n+' <span class="pill '+(o.st==='已结算'?'ok':o.st==='仲裁中'?'warn':'info')+'">'+o.st+'</span></h3><p class="small">订单号 '+o.no+' · '+o.meta+'</p></div><div style="text-align:right"><b class="mono">'+o.amt+'</b><p class="small">'+o.when+'</p></div></div>'
+  }).join(''):'';
+  if(!list.length)$('#ordList').innerHTML='<div class="empty">这一类暂时没有流水。</div>';
+}
+function filterOrd(btn,f){$$('#v-orders .chip').forEach(function(c){c.classList.remove('on')});btn.classList.add('on');renderOrds(f)}
+renderOrds('全部');
+function openWithdraw(){
+  openModal('确认提现 ¥18,420？','提现到招商银行储蓄卡（尾号 6721 · 张明远），预计 1–2 个工作日到账。','影响：可提现余额清零至 ¥0 · 待结算 ¥6,840 不受影响，仍按 T+7 于 11-21 到账 · 本次提现不产生手续费。','确认提现',function(){toast('提现申请已提交（演示）：¥18,420 → 尾号 6721')});
+}
+
+/* ---------- M6 reviews ---------- */
+var REVS=[
+ {who:'周先生',tag:'差评 · 待回复',stars:3,time:'12 分钟前',ctx:'公司团建 · 22 人 · 莫干山云端两日',text:'作为 HR 组织了 22 人的团建，最省心的一次。核销码统一发给我，我再分给同事。唯一建议是会议室的投影需要提前测试，当天开机发现接口不匹配，耽误了 15 分钟。',reply:'',id:'zhou'},
+ {who:'小满妈妈',tag:'好评 · 已回复',stars:5,time:'2 小时前',ctx:'亲子 · 2大1小 · 莫干山云端两日',text:'带两岁半的娃出门最怕排队和赶路，这次全程没有。管家提前一天就把餐厅的儿童餐确认好了，笋干烧肉孩子吃了两碗饭！',reply:'谢谢小满妈妈的反馈！下次来可以尝尝新菜单上的香椿炒蛋，也是孩子爱的口味。期待再见！',id:'xm'},
+ {who:'陈磊',tag:'差评 · 申诉中',stars:2,time:'11-09 21:33',ctx:'独自出行 · 莫干山云端两日',text:'菜太咸了，服务态度也不好，问了一下菜单就被白眼。不推荐。',reply:'陈磊先生您好，非常抱歉给您带来不好的体验。我们已与当晚值班人员核实，未发现服务不当行为；关于菜品咸淡，我们愿意提供一次免费回访体验，请私信联系。',id:'cl',appeal:'你申诉「评价与事实不符」· 等待平台仲裁 · 已等待 2 天'}
+];
+function starStr(n){var s='';for(var i=0;i<5;i++)s+=i<n?'★':'☆';return s}
+function renderRevs(){
+  $('#revList').innerHTML=REVS.map(function(r,i){
+    return '<div class="rowitem"><div class="grow"><h3>'+r.who+' <span class="pill '+(r.tag.indexOf('差评')===0?'err':'ok')+'">'+r.tag+'</span> <span class="small">'+r.time+'</span></h3>'+
+    '<p class="stars">'+starStr(r.stars)+'</p><p class="small">'+r.ctx+'</p><p style="margin-top:4px">'+r.text+'</p>'+
+    (r.reply?'<p class="small" style="margin-top:6px;border-left:3px solid var(--brand-d);padding-left:10px"><b style="color:var(--text)">竹里馆回复：</b>'+r.reply+'</p>':'<p class="small" style="margin-top:6px;color:var(--warn)">你尚未回复这条评价 · 差评长时间不回复会影响店铺评分</p>')+
+    (r.appeal?'<p class="small" style="margin-top:4px">⚖ '+r.appeal+'</p>':'')+'</div>'+
+    '<div class="flex">'+(r.reply?'':'<button class="btn sm primary" onclick="toggleReply('+i+')">回复</button>')+
+    (r.tag.indexOf('差评')===0&&!r.appeal?'<button class="btn sm" onclick="appealRev('+i+')">申诉</button>':'')+'</div>'+
+    '<div id="replyBox'+i+'" style="display:none;width:100%"><label class="small">快捷模板</label><div class="chips" style="margin:6px 0"><button class="chip" onclick="useTpl('+i+',0)">投影问题专用</button><button class="chip" onclick="useTpl('+i+',1)">通用致歉</button><button class="chip" onclick="useTpl('+i+',2)">感谢改进</button></div>'+
+    '<textarea id="replyTxt'+i+'" placeholder="写下你的回复…">感谢您的反馈，投影接口问题我们已经更换为通用 HDMI 设备，下次来可提前告知您的设备型号，我们为您准备好转接头。</textarea>'+
+    '<div class="flex mt"><button class="btn sm" onclick="toggleReply('+i+')">取消</button><button class="btn sm primary" onclick="sendReply('+i+')">发送回复</button><span class="small">可选补偿：赠饮品券 ¥30 / 菜品券 ¥80 / 下次 8 折</span></div></div></div>'
+  }).join('');
+}
+var TPLS=['感谢您的反馈，投影接口问题我们已经更换为通用 HDMI 设备，下次来可提前告知您的设备型号，我们为您准备好转接头。','非常抱歉给您带来不好的体验，我们已第一时间核实并整改，诚邀您下次回访体验。','感谢您的建议，我们已经记下并在改进中，期待下次给您更好的体验！'];
+function toggleReply(i){var b=$('#replyBox'+i);b.style.display=b.style.display==='none'?'block':'none'}
+function useTpl(i,t){$('#replyTxt'+i).value=TPLS[t]}
+function sendReply(i){var v=$('#replyTxt'+i).value.trim();if(!v){toast('回复内容不能为空');return}REVS[i].reply=v;REVS[i].tag='差评 · 已回复';renderRevs();toast('回复已发送，用户与平台均可见 · 差评待办已清除')}
+function appealRev(i){openModal('申诉这条差评？','申诉应基于客观事实：评价与事实严重不符 / 疑似同行恶意差评 / 含辱骂违规内容 / 未实际消费。恶意申诉会影响店铺信用评分。','影响：将提交你的说明与证据（最多 6 张）给平台仲裁 · 申诉期间评价仍展示并标注「申诉中」· 结果同步到通知中心。','提交申诉',function(){REVS[i].appeal='你申诉「评价与事实不符」· 已提交 · 等待平台仲裁';renderRevs();toast('申诉已提交，可在通知中心跟踪仲裁结果')})}
+renderRevs();
+
+/* ---------- notices & states demo ---------- */
+function markAllRead(){$$('#noticeCard .pill.err').forEach(function(p){p.style.display='none'});$('#noticeBadge').style.display='none';toast('已全部标为已读')}
+function demoStates(kind){
+  var box=$('#stateDemo');
+  if(kind==='skel'){box.innerHTML='<div class="skel"></div>'}
+  if(kind==='empty'){box.innerHTML='<div class="empty">暂无数据。产生新订单、预约或评价后，这里会自动出现内容。</div>'}
+  if(kind==='err'){box.innerHTML='<div class="result err"><b>加载失败</b><p class="small">网络异常或服务暂不可用，你的数据没有丢失。</p><button class="btn sm mt" onclick="demoStates(\'ok\')">重试</button></div>'}
+  if(kind==='ok'){box.innerHTML='<div class="result ok"><b>已恢复正常</b><p class="small">资源列表共 8 项，最近更新于刚刚。</p></div>';go('resources')}
+}
+</script>
+</body>
+</html>
